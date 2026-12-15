@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta id="meta-theme-color" name="theme-color" content="#0b0e14" />
+  <title>Aurex Super Admin v2 — Enterprise SaaS Control Center</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: 'rgb(var(--c-obsidian) / <alpha-value>)',
+            card: 'rgb(var(--c-card) / <alpha-value>)',
+            cardHover: 'rgb(var(--c-card-hover) / <alpha-value>)',
+            borderDark: 'rgb(var(--c-border) / <alpha-value>)',
+            gold: 'rgb(var(--c-gold) / <alpha-value>)',
+            goldBright: 'rgb(var(--c-gold-bright) / <alpha-value>)',
+            emeraldAcc: 'rgb(var(--c-emerald) / <alpha-value>)',
+            crimsonAcc: 'rgb(var(--c-crimson) / <alpha-value>)',
+            amberAcc: 'rgb(var(--c-amber) / <alpha-value>)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js & Firebase v10 Compat SDKs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root, html.dark {
+      --c-obsidian: 11 14 20;
+      --c-card: 19 24 34;
+      --c-card-hover: 26 32 45;
+      --c-border: 35 42 56;
+      --c-gold: 245 185 66;
+      --c-gold-bright: 250 204 21;
+      --c-emerald: 16 185 129;
+      --c-crimson: 239 68 68;
+      --c-amber: 245 158 11;
+    }
+
+    html.light {
+      --c-obsidian: 244 246 249;
+      --c-card: 255 255 255;
+      --c-card-hover: 241 245 249;
+      --c-border: 226 232 240;
+      --c-gold: 217 119 6;
+      --c-gold-bright: 180 83 9;
+      --c-emerald: 5 150 105;
+      --c-crimson: 220 38 38;
+      --c-amber: 217 119 6;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: rgb(var(--c-obsidian));
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .gold-gradient { background: linear-gradient(135deg, #d4af37 0%, #f5b942 100%); }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: rgb(var(--c-obsidian)); }
+    ::-webkit-scrollbar-thumb { background: rgb(var(--c-border)); border-radius: 9999px; }
+
+    /* Light Mode Contrast Overrides */
+    html.light body { color: #0f172a; }
+    html.light .text-white { color: #0f172a !important; }
+    html.light .text-gray-100 { color: #0f172a !important; }
+    html.light .text-gray-200 { color: #1e293b !important; }
+    html.light .text-gray-300 { color: #334155 !important; }
+    html.light .text-gray-400 { color: #64748b !important; }
+    html.light .text-gray-500 { color: #64748b !important; }
+    html.light .gold-gradient { color: #0b0e14 !important; }
+    html.light .bg-gold.text-obsidian, html.light .bg-emeraldAcc.text-obsidian { color: #ffffff !important; }
+    html.light .bg-crimsonAcc.text-white { color: #ffffff !important; }
+    html.light .bg-card { box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+    html.light .bg-gradient-to-br { background: linear-gradient(135deg, #ffffff 0%, #fef9e7 100%) !important; }
+  </style>
+</head>
+<body class="bg-obsidian text-gray-100 min-h-screen flex flex-col select-none">
+
+  <!-- ==================== 1. FIREBASE SUPER ADMIN LOGIN SCREEN ==================== -->
+  <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-sm space-y-5">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 rounded-2xl gold-gradient flex items-center justify-center text-obsidian text-2xl font-black mx-auto shadow-2xl shadow-gold/25">
+          AX
+        </div>
+        <div>
+          <h1 class="text-2xl font-black tracking-tight text-white">Aurex <span class="text-goldBright">Super Admin</span></h1>
+          <p class="text-xs text-gray-400 mt-0.5">Enterprise SaaS Control • DB: <span class="font-mono text-gold">aurex-pos</span></p>
+        </div>
+      </div>
+
+      <div class="bg-card border border-borderDark rounded-3xl p-5 space-y-4 shadow-2xl">
+        <div class="space-y-3">
+          <div>
+            <label class="text-[11px] font-semibold text-gray-400 block mb-1">Admin Email</label>
+            <div class="relative">
+              <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-gold text-xs"></i>
+              <input id="admin-email" type="email" placeholder="admin@aurex.lk" onkeydown="if(event.key==='Enter') handleAdminLogin()"
+                class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-3 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-gray-400 block mb-1">Admin Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-gold text-xs"></i>
+              <input id="admin-password" type="password" placeholder="Enter Firebase Admin Password" onkeydown="if(event.key==='Enter') handleAdminLogin()"
+                class="w-full bg-obsidian border border-borderDark rounded-xl pl-9 pr-10 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+              <button type="button" onclick="togglePw('admin-password','admin-pw-eye')" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gold text-xs">
+                <i id="admin-pw-eye" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="admin-login-error" class="hidden text-xs font-semibold text-crimsonAcc bg-crimsonAcc/10 border border-crimsonAcc/30 rounded-xl px-3 py-2.5 leading-relaxed"></div>
+
+        <button id="btn-admin-login" onclick="handleAdminLogin()" class="w-full py-3.5 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg shadow-gold/20 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i> Sign In to Control Center
+        </button>
+
+        <button type="button" onclick="openRulesModal()" class="w-full py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-300 hover:text-gold text-xs font-bold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-code text-gold"></i> View Firestore Security Rules
+        </button>
+      </div>
+
+      <p class="text-center text-[11px] text-gray-500">Aurex SaaS Platform • Owner: <b class="text-gold">Charuka</b></p>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ADMIN DASHBOARD SHELL ==================== -->
+  <div id="admin-shell" class="hidden flex-1 flex flex-col min-h-screen">
+
+    <!-- STICKY HEADER -->
+    <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-borderDark px-4 py-3">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl gold-gradient flex items-center justify-center text-obsidian font-black text-sm shadow-lg shadow-gold/20 shrink-0">
+            AX
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-black text-white leading-tight truncate">AUREX <span class="text-gold">ADMIN</span></h1>
+            <p id="admin-user-email" class="text-[10px] text-emeraldAcc font-mono truncate">🟢 Live • aurex-pos</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="toggleAdminTheme()" title="Switch Theme" class="w-9 h-9 rounded-xl bg-card border border-borderDark text-gold flex items-center justify-center active:scale-95 transition">
+            <i id="admin-theme-icon" class="fa-solid fa-sun text-sm"></i>
+          </button>
+          <button onclick="openRulesModal()" title="Firestore Rules" class="hidden sm:flex px-3 py-2 rounded-xl bg-card border border-borderDark text-gray-200 hover:border-gold text-xs font-bold items-center gap-1.5 transition">
+            <i class="fa-solid fa-shield-halved text-gold"></i> Rules
+          </button>
+          <button onclick="openCreateShopModal()" class="px-3 py-2 rounded-xl gold-gradient text-obsidian font-extrabold text-xs shadow-lg active:scale-95 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> New Shop
+          </button>
+          <button onclick="handleAdminLogout()" title="Sign Out" class="w-9 h-9 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc flex items-center justify-center active:scale-95 transition">
+            <i class="fa-solid fa-right-from-bracket text-xs"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-3.5 pt-4 pb-24">
+
+      <!-- ==================== TAB 1: SHOPS & LICENSES ==================== -->
+      <section id="atab-shops" class="admin-tab space-y-4">
+        <!-- Executive SaaS KPI Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-card border border-borderDark rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Active Shops</p>
+            <p id="kpi-active" class="text-2xl font-black text-emeraldAcc mt-0.5">0</p>
+            <p id="kpi-total-sub" class="text-[10px] text-gray-500">Total: 0 • Devices: 0</p>
+          </div>
+          <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/40 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-gold">Est. Monthly MRR</p>
+            <p id="kpi-mrr" class="text-xl font-black text-goldBright mt-0.5 truncate">Rs. 0</p>
+            <p class="text-[10px] text-gray-400">Active paid plans</p>
+          </div>
+          <div class="bg-card border border-amberAcc/30 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-amberAcc">Expiring (≤5d)</p>
+            <p id="kpi-expiring" class="text-2xl font-black text-amberAcc mt-0.5">0</p>
+            <p class="text-[10px] text-gray-500">Follow up via WA</p>
+          </div>
+          <div class="bg-card border border-crimsonAcc/30 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-crimsonAcc">Locked / Expired</p>
+            <p id="kpi-locked" class="text-2xl font-black text-crimsonAcc mt-0.5">0</p>
+            <p class="text-[10px] text-gray-500">Auto-blocked POS</p>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="space-y-2.5">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input id="shop-search" type="text" placeholder="Search Shop ID, Name, Owner, Phone, or Sales Agent..." oninput="renderShops()"
+              class="w-full bg-card border border-borderDark rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
+          </div>
+
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <button onclick="setShopFilter('all')" id="sf-all" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold text-obsidian shrink-0">All Shops</button>
+            <button onclick="setShopFilter('active')" id="sf-active" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Active</button>
+            <button onclick="setShopFilter('trial')" id="sf-trial" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Trial</button>
+            <button onclick="setShopFilter('expiring')" id="sf-expiring" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expiring (≤5d)</button>
+            <button onclick="setShopFilter('locked')" id="sf-locked" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expired / Locked</button>
+          </div>
+        </div>
+
+        <!-- Shops Grid -->
+        <div id="shops-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </section>
+
+      <!-- ==================== TAB 2: REVENUE & AGENT COMMISSIONS ==================== -->
+      <section id="atab-revenue" class="admin-tab hidden space-y-4">
+        <!-- Top Revenue KPI Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/40 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-gold">Total Collected</p>
+            <p id="rev-total-collected" class="text-lg font-black text-white mt-0.5 truncate">Rs. 0</p>
+            <p class="text-[10px] text-gray-400">All-time SaaS income</p>
+          </div>
+          <div class="bg-card border border-emeraldAcc/30 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-emeraldAcc">This Month</p>
+            <p id="rev-month-collected" class="text-lg font-black text-emeraldAcc mt-0.5 truncate">Rs. 0</p>
+            <p class="text-[10px] text-gray-400">Collected in current mo</p>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-gray-400">Next 30d Due</p>
+            <p id="rev-projected-30d" class="text-lg font-black text-goldBright mt-0.5 truncate">Rs. 0</p>
+            <p class="text-[10px] text-gray-400">Upcoming renewals</p>
+          </div>
+          <div class="bg-card border border-amberAcc/30 rounded-2xl p-3.5">
+            <p class="text-[10px] font-bold uppercase text-amberAcc">Agent Comms Due</p>
+            <p id="rev-comm-owed" class="text-lg font-black text-amberAcc mt-0.5 truncate">Rs. 0</p>
+            <p class="text-[10px] text-gray-400">Sales partner share</p>
+          </div>
+        </div>
+
+        <!-- Action Strip -->
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-gray-400">Analytics &amp; Fee Ledger</h3>
+          <div class="flex items-center gap-2">
+            <button onclick="exportRevenueCSV()" class="px-3 py-2 rounded-xl bg-card border border-borderDark text-gray-200 font-bold text-xs active:scale-95 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-csv text-emeraldAcc"></i> Export CSV
+            </button>
+            <button onclick="openManualPaymentModal()" class="px-3.5 py-2 rounded-xl gold-gradient text-obsidian font-extrabold text-xs active:scale-95 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus"></i> Log Fee
+            </button>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2">
+            <h4 class="text-xs font-extrabold text-white">6-Month Subscription Revenue</h4>
+            <div class="h-44 relative"><canvas id="rev-bar-chart"></canvas></div>
+          </div>
+          <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-2">
+            <h4 class="text-xs font-extrabold text-white">Income by Fee Category</h4>
+            <div class="h-44 relative"><canvas id="rev-pie-chart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Sales Partner / Agent Commission Breakdown -->
+        <div id="agent-comm-card" class="hidden bg-card border border-gold/30 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-goldBright flex items-center gap-1.5">
+              <i class="fa-solid fa-handshake"></i> Sales Partner Commissions
+            </h4>
+            <span class="text-[10px] text-gray-400">Auto-calculated on renewals &amp; setups</span>
+          </div>
+          <div id="agent-comm-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Payment History List -->
+        <div id="admin-payments-list" class="space-y-2"></div>
+      </section>
+
+      <!-- ==================== TAB 3: CLIENT RENEWAL REQUESTS QUEUE ==================== -->
+      <section id="atab-renewals" class="admin-tab hidden space-y-4">
+        <div class="bg-gradient-to-br from-card to-[#1e1b14] border border-gold/30 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-goldBright flex items-center gap-2">
+              <i class="fa-solid fa-inbox"></i> Client Renewal &amp; Slip Queue
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">When shops submit a Bank Transfer Ref from their POS Renewal / Lock screen, it appears here live.</p>
+          </div>
+          <span id="req-pending-pill" class="px-3 py-1 rounded-full bg-amberAcc/20 text-amberAcc font-extrabold text-xs shrink-0">0 Pending</span>
+        </div>
+
+        <div id="renewal-requests-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- ==================== TAB 4: LIVE BROADCASTS & SHOP ALERTS ==================== -->
+      <section id="atab-broadcasts" class="admin-tab hidden space-y-4">
+        <!-- Global Announcement Card -->
+        <div class="bg-card border border-gold/30 rounded-2xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-extrabold text-goldBright flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn"></i> Global Announcement Banner (All Shops)
+              </h3>
+              <p class="text-[11px] text-gray-400 mt-0.5">Push a live notice bar directly to the top of every client's Aurex POS screen.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer bg-obsidian border border-borderDark px-3 py-1.5 rounded-xl">
+              <input id="bc-enabled" type="checkbox" class="accent-gold w-4 h-4" />
+              <span class="text-xs font-bold text-white">Live</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label class="text-[11px] text-gray-400 block mb-1">Banner Title</label>
+              <input id="bc-title" type="text" placeholder="e.g. New Year Offer: Save 2 Months on Annual Plan!" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Banner Style</label>
+              <select id="bc-style" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                <option value="gold">Gold Promo / Update</option>
+                <option value="info">Blue Info Notice</option>
+                <option value="warning">Amber Maintenance / Alert</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Message Details</label>
+            <textarea id="bc-message" rows="2" placeholder="Write a short message shown inside every client POS app..." class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold"></textarea>
+          </div>
+
+          <button onclick="saveGlobalBroadcast()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-xs shadow-lg active:scale-95 transition">
+            <i class="fa-solid fa-paper-plane mr-1.5"></i> Publish Global Broadcast to All Shops
+          </button>
+        </div>
+
+        <!-- Targeted Single-Shop Notice -->
+        <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+              <i class="fa-solid fa-crosshairs text-gold"></i> Targeted Single-Shop Alert
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">Send a personal banner message to one specific shop (leave message blank to clear their banner).</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Target Shop</label>
+              <select id="tbc-shop" onchange="loadTargetShopNotice()" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold"></select>
+            </div>
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Personal Shop Banner Message</label>
+              <input id="tbc-msg" type="text" placeholder="e.g. Payment slip received! Thank you." class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="saveTargetedShopNotice(false)" class="py-2.5 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-xs active:scale-95 transition">
+              <i class="fa-solid fa-paper-plane mr-1"></i> Send to Shop
+            </button>
+            <button onclick="saveTargetedShopNotice(true)" class="py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-300 font-bold text-xs active:scale-95 transition">
+              <i class="fa-solid fa-eraser mr-1"></i> Clear Shop Banner
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: BANK, PRICING & SYSTEM SETTINGS ==================== -->
+      <section id="atab-settings" class="admin-tab hidden space-y-4">
+        <!-- Bank & Renewal Settings (Synced Live to All Client POS Apps!) -->
+        <div class="bg-card border border-gold/30 rounded-2xl p-4 space-y-3.5">
+          <div>
+            <h3 class="text-sm font-extrabold text-goldBright flex items-center gap-2">
+              <i class="fa-solid fa-building-columns"></i> Bank &amp; Renewal Settings (Synced Live to All Shops)
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">
+              These bank details automatically show on every client's <b>POS Expiry Warning</b>, <b>Lock Screen</b>, and <b>WhatsApp Reminders</b>.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Admin WhatsApp Number *</label>
+                <input id="sys-wa" type="tel" placeholder="0771234567" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Aurex POS Live App URL</label>
+                <input id="sys-url" type="url" placeholder="https://username.github.io/aurex-pos/" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Primary Bank Name</label>
+                <input id="sys-bank-name" type="text" placeholder="e.g. Commercial Bank / BOC / Sampath" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Branch</label>
+                <input id="sys-bank-branch" type="text" placeholder="e.g. Ratnapura / Horana" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Account Holder Name</label>
+                <input id="sys-acc-name" type="text" placeholder="e.g. M. Charuka Sithum" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Bank Account Number</label>
+                <input id="sys-acc-num" type="text" placeholder="e.g. 8001234567" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-goldBright focus:outline-none focus:border-gold" />
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Secondary Bank / Alternative Payment Note (Optional)</label>
+              <input id="sys-bank-alt" type="text" placeholder="e.g. BOC Acc: 12345678 (Kiriella) or FriMi / LankaQR" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Renewal &amp; Support Notice Text (Shown on Locked/Renewal Screen)</label>
+              <input id="sys-notice" type="text" placeholder="Transfer your fee and submit the reference or WhatsApp the slip to unlock within 5 minutes." class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+
+            <!-- Plan Pricing Presets -->
+            <div class="pt-2 border-t border-borderDark">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-gold mb-2">Default Subscription Plan Pricing (Rs.)</p>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">Starter / mo</label>
+                  <input id="sys-price-starter" type="number" min="0" value="1500" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">Pro / mo</label>
+                  <input id="sys-price-pro" type="number" min="0" value="2500" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-goldBright focus:outline-none focus:border-gold" />
+                </div>
+                <div>
+                  <label class="text-[10px] text-gray-400 block mb-1">Annual / yr</label>
+                  <input id="sys-price-annual" type="number" min="0" value="20000" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-emeraldAcc focus:outline-none focus:border-gold" />
+                </div>
+              </div>
+            </div>
+
+            <button onclick="saveSystemSettings()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">
+              <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save &amp; Sync Bank Details to All Shops
+            </button>
+          </div>
+        </div>
+
+        <!-- Security Rules & Master Backup -->
+        <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-emeraldAcc"></i> Database Security &amp; Master Backup
+          </h3>
+          <p class="text-[11px] text-gray-400">
+            Connected to dedicated project <b class="font-mono text-goldBright">aurex-pos</b> using Firebase Email/Password Super Admin Authentication &amp; SHA-256 Shop PINs.
+          </p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openRulesModal()" class="py-2.5 rounded-xl bg-obsidian border border-gold/40 text-goldBright font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i class="fa-solid fa-code"></i> Firestore Rules
+            </button>
+            <button onclick="exportMasterSaaSBackup()" class="py-2.5 rounded-xl bg-obsidian border border-borderDark text-gray-200 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition">
+              <i class="fa-solid fa-download text-emeraldAcc"></i> SaaS Backup JSON
+            </button>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] font-bold text-gold/80">Aurex Enterprise SaaS Control Center v2.0 • Built for Charuka</p>
+      </section>
+    </main>
+
+    <!-- FIXED 5-TAB BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-borderDark safe-bottom">
+      <div class="max-w-5xl mx-auto grid grid-cols-5 h-16">
+        <button onclick="switchAdminTab('shops')" id="anav-shops" class="anav-btn flex flex-col items-center justify-center gap-1 text-gold transition">
+          <i class="fa-solid fa-store text-base"></i>
+          <span class="text-[10px] font-bold">Shops</span>
+        </button>
+        <button onclick="switchAdminTab('revenue')" id="anav-revenue" class="anav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-sack-dollar text-base"></i>
+          <span class="text-[10px] font-bold">Revenue</span>
+        </button>
+        <button onclick="switchAdminTab('renewals')" id="anav-renewals" class="anav-btn relative flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <span id="nav-req-badge" class="hidden absolute top-1.5 right-3 sm:right-12 min-w-[16px] h-4 px-1 rounded-full bg-crimsonAcc text-white text-[9px] font-black flex items-center justify-center">0</span>
+          <i class="fa-solid fa-inbox text-base"></i>
+          <span class="text-[10px] font-bold">Renewals</span>
+        </button>
+        <button onclick="switchAdminTab('broadcasts')" id="anav-broadcasts" class="anav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-bullhorn text-base"></i>
+          <span class="text-[10px] font-bold">Alerts</span>
+        </button>
+        <button onclick="switchAdminTab('settings')" id="anav-settings" class="anav-btn flex flex-col items-center justify-center gap-1 text-gray-500 transition">
+          <i class="fa-solid fa-building-columns text-base"></i>
+          <span class="text-[10px] font-bold">Bank &amp; Sys</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 1: CREATE / EDIT SHOP LICENSE -->
+  <div id="modal-shop-form" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[93vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 id="sform-title" class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-store text-gold"></i> Create New Client Shop
+        </h3>
+        <button onclick="closeModal('modal-shop-form')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3.5 flex-1">
+        <input type="hidden" id="sform-mode" value="create" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Shop ID *</label>
+            <div class="flex gap-1.5">
+              <input id="sform-id" type="text" placeholder="AX-1001" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono font-bold text-goldBright uppercase focus:outline-none focus:border-gold" />
+              <button id="sform-gen-id-btn" type="button" onclick="generateNextShopId()" title="Auto ID" class="px-2.5 rounded-xl bg-obsidian border border-borderDark text-gold text-xs"><i class="fa-solid fa-wand-magic-sparkles"></i></button>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Bill Prefix *</label>
+            <input id="sform-prefix" type="text" maxlength="5" placeholder="AX" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono font-bold text-white uppercase focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Shop / Business Name *</label>
+          <input id="sform-name" type="text" placeholder="e.g. Kandy Mobile Hub" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Business Type</label>
+            <select id="sform-biztype" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold">
+              <option value="General Store">General Retail Store</option>
+              <option value="Bookshop">Bookshop &amp; Stationery</option>
+              <option value="Mobile & Electronics">Mobile &amp; Electronics</option>
+              <option value="Hardware & Auto">Hardware &amp; Auto Parts</option>
+              <option value="Grocery">Grocery / Minimart</option>
+              <option value="Pharmacy">Pharmacy</option>
+              <option value="Fashion & Clothing">Fashion &amp; Clothing</option>
+              <option value="Salon & Beauty">Salon &amp; Beauty</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Owner Name</label>
+            <input id="sform-owner" type="text" placeholder="e.g. Nimal Silva" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Owner WhatsApp *</label>
+            <input id="sform-phone" type="tel" placeholder="0771234567" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Shop Address</label>
+            <input id="sform-address" type="text" placeholder="City, Sri Lanka" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- Subscription Plan, PIN & Device Limit -->
+        <div class="bg-obsidian border border-gold/30 rounded-2xl p-3.5 space-y-3">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-goldBright">
+            <i class="fa-solid fa-crown mr-1"></i> Subscription Plan, Access PIN &amp; Devices
+          </p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Plan Package</label>
+              <select id="sform-plan" onchange="applyPlanPreset()" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                <option value="Trial">7-Day Free Trial</option>
+                <option value="Starter">Starter (Monthly)</option>
+                <option value="Pro" selected>Pro (Monthly)</option>
+                <option value="Annual">Annual (1 Year)</option>
+                <option value="Lifetime">Lifetime (No Expiry)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Plan Fee (Rs.)</label>
+              <input id="sform-fee" type="number" min="0" value="2500" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs font-extrabold text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Expiry Date</label>
+              <input id="sform-expiry" type="date" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Account Status</label>
+              <select id="sform-status" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                <option value="active">Active</option>
+                <option value="trial">Trial</option>
+                <option value="suspended">Suspended (Locked)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="sform-pin-lbl" class="text-[10px] text-gray-400 block mb-1">Shop Access PIN *</label>
+              <div class="flex gap-1">
+                <input id="sform-pin" type="text" placeholder="e.g. 482910" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-mono font-bold text-goldBright focus:outline-none focus:border-gold" />
+                <button type="button" onclick="generateRandomPin()" title="Random PIN" class="px-2 rounded-xl bg-card border border-borderDark text-gold text-xs"><i class="fa-solid fa-dice"></i></button>
+              </div>
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Max Bound Devices *</label>
+              <input id="sform-maxdev" type="number" min="1" max="50" value="2" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+
+          <div id="sform-init-mgr-wrap">
+            <label class="text-[10px] text-gray-400 block mb-1">Initial Shop Manager PIN (Optional — blank = Manager creates on 1st use)</label>
+            <input id="sform-init-mgr-pin" type="text" placeholder="Optional (e.g. 1991)" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+
+        <!-- Sales Partner / Commission Tracking -->
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+            <i class="fa-solid fa-handshake text-gold mr-1"></i> Sales Partner / Referral (Optional)
+          </p>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="col-span-2">
+              <input id="sform-agent" type="text" placeholder="Partner / Agent Name" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <input id="sform-comm-pct" type="number" min="0" max="100" step="1" placeholder="Comm %" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-amberAcc focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <input id="sform-note" type="text" placeholder="Internal Admin Note (optional)" class="w-full bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+        </div>
+
+        <label id="sform-log-init-wrap" class="flex items-center gap-2.5 bg-obsidian border border-borderDark rounded-xl p-2.5 text-xs text-gray-300 cursor-pointer">
+          <input id="sform-log-init" type="checkbox" class="accent-gold w-4 h-4" />
+          <span>Auto-log initial subscription fee in Revenue Ledger</span>
+        </label>
+      </div>
+
+      <div class="p-4 border-t border-borderDark flex gap-2.5">
+        <button id="sform-delete-btn" onclick="deleteEditingShop()" class="hidden px-4 py-3 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-xs">Delete</button>
+        <button id="btn-save-shop" onclick="saveShopForm()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">Save Shop License</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: 1-CLICK RENEW SUBSCRIPTION -->
+  <div id="modal-renew" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+          <i class="fa-solid fa-rotate text-emeraldAcc"></i> Renew &amp; Unlock Shop
+        </h3>
+        <button onclick="closeModal('modal-renew')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input type="hidden" id="renew-shop-id" />
+      <input type="hidden" id="renew-req-id" />
+
+      <div class="bg-obsidian border border-borderDark rounded-xl p-3">
+        <p id="renew-shop-title" class="text-sm font-bold text-goldBright"></p>
+        <p id="renew-current-exp" class="text-[11px] text-gray-400 mt-0.5"></p>
+        <p id="renew-agent-info" class="hidden text-[10px] text-amberAcc mt-1"></p>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5">
+        <button type="button" onclick="setRenewPreset(7, 0)" class="py-2 rounded-xl bg-obsidian border border-borderDark text-[11px] font-bold text-gray-300 hover:border-gold">+7d</button>
+        <button type="button" onclick="setRenewPreset(30, null)" class="py-2 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/40 text-[11px] font-bold text-emeraldAcc">+30d</button>
+        <button type="button" onclick="setRenewPreset(90, null)" class="py-2 rounded-xl bg-obsidian border border-borderDark text-[11px] font-bold text-gray-300 hover:border-gold">+90d</button>
+        <button type="button" onclick="setRenewPreset(365, null)" class="py-2 rounded-xl bg-gold/15 border border-gold/40 text-[11px] font-bold text-goldBright">+1 Yr</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Add Days</label>
+          <input id="renew-days" type="number" min="1" value="30" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Fee Received (Rs.)</label>
+          <input id="renew-amount" type="number" min="0" value="2500" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-sm font-bold text-goldBright focus:outline-none focus:border-gold" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[11px] text-gray-400 block mb-1">Payment Method / Slip Ref</label>
+        <input id="renew-note" type="text" placeholder="e.g. Bank Transfer Slip Verified" value="Bank Transfer" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+      </div>
+
+      <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+        <input id="renew-send-wa" type="checkbox" checked class="accent-gold w-4 h-4" />
+        <span>Open WhatsApp Renewal Receipt after confirming</span>
+      </label>
+
+      <button onclick="confirmRenewShop()" class="w-full py-3 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-sm shadow-lg active:scale-95 transition">
+        <i class="fa-solid fa-check-double mr-1"></i> Confirm Renewal &amp; Unlock
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CREDENTIALS SHARE -->
+  <div id="modal-credentials" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="text-center space-y-1.5">
+        <div class="w-12 h-12 rounded-2xl bg-emeraldAcc/15 text-emeraldAcc flex items-center justify-center text-xl mx-auto">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3 class="text-base font-extrabold text-white">Shop Credentials Ready!</h3>
+        <p class="text-[11px] text-gray-400">PIN is SHA-256 encrypted in Firestore. Send these login details to the client now.</p>
+      </div>
+
+      <div id="cred-box" class="bg-obsidian border border-borderDark rounded-2xl p-3.5 font-mono text-xs space-y-1.5 text-gray-200"></div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="copyCredentialsText()" class="py-2.5 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i> Copy Text
+        </button>
+        <button onclick="sendCredentialsWhatsApp()" class="py-2.5 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/40 text-emeraldAcc font-bold text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-brands fa-whatsapp"></i> WhatsApp
+        </button>
+      </div>
+      <button onclick="closeModal('modal-credentials')" class="w-full py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Done</button>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DEVICE BINDING MANAGER -->
+  <div id="modal-devices" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-borderDark rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-mobile-screen text-gold"></i> Bound Devices</h3>
+          <p id="dev-modal-sub" class="text-[11px] text-gray-400 mt-0.5">-</p>
+        </div>
+        <button onclick="closeModal('modal-devices')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="dev-modal-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+      <div class="p-4 border-t border-borderDark flex gap-2">
+        <button onclick="closeModal('modal-devices')" class="flex-1 py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Close</button>
+        <button onclick="unbindAllDevicesForActiveShop()" class="flex-1 py-2.5 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc text-xs font-extrabold">Unbind All Devices</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: RESET SHOP MANAGER PIN -->
+  <div id="modal-reset-mgr" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-user-shield text-gold"></i> Reset Shop Manager PIN</h3>
+        <button onclick="closeModal('modal-reset-mgr')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p id="rmgr-shop-info" class="text-xs text-gray-300 leading-relaxed"></p>
+      <div>
+        <label class="text-[11px] text-gray-400 block mb-1">Temporary Manager PIN (Leave blank to let Manager create a new PIN)</label>
+        <input id="rmgr-temp-pin" type="text" placeholder="e.g. 1991 (or leave blank)" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-goldBright focus:outline-none focus:border-gold" />
+      </div>
+      <div class="flex gap-2">
+        <button onclick="closeModal('modal-reset-mgr')" class="flex-1 py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Cancel</button>
+        <button onclick="executeResetShopManagerPin()" class="flex-1 py-2.5 rounded-xl gold-gradient text-obsidian text-xs font-extrabold">Reset PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: LIVE SHOP STATS INSPECTOR -->
+  <div id="modal-stats" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="stats-shop-name" class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-gold"></i> Shop Live Stats</h3>
+        <button onclick="closeModal('modal-stats')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div id="stats-grid-body" class="grid grid-cols-2 gap-2.5"></div>
+      <button onclick="closeModal('modal-stats')" class="w-full py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL 7: LOG MANUAL FEE -->
+  <div id="modal-payment" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-borderDark rounded-3xl w-full max-w-sm p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Log Subscription / Setup Fee</h3>
+        <button onclick="closeModal('modal-payment')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Select Shop</label>
+          <select id="pay-shop-select" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Fee Type</label>
+            <select id="pay-type" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2.5 text-xs text-white focus:outline-none focus:border-gold">
+              <option value="Setup Fee">Setup Fee</option>
+              <option value="Monthly Renewal">Monthly Renewal</option>
+              <option value="Annual Renewal">Annual Renewal</option>
+              <option value="Customization">Customization</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] text-gray-400 block mb-1">Amount (Rs.) *</label>
+            <input id="pay-amount" type="number" min="1" placeholder="2500" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-sm font-bold text-goldBright focus:outline-none focus:border-gold" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[11px] text-gray-400 block mb-1">Note</label>
+          <input id="pay-note" type="text" placeholder="e.g. Initial onboarding fee" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+        </div>
+      </div>
+      <button onclick="saveManualPayment()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm">Save Payment Entry</button>
+    </div>
+  </div>
+
+  <!-- MODAL 8: FIRESTORE SECURITY RULES -->
+  <div id="modal-rules" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-card border border-gold/40 rounded-3xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-shield-halved text-gold"></i> Production Firestore Rules v2 (aurex-pos)</h3>
+          <p class="text-[11px] text-gray-400">Paste into Firebase Console → Firestore Database → Rules → Publish</p>
+        </div>
+        <button onclick="closeModal('modal-rules')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1">
+        <pre id="firestore-rules-code" class="bg-obsidian border border-borderDark rounded-2xl p-3.5 text-[11px] font-mono text-emeraldAcc overflow-x-auto leading-relaxed whitespace-pre"></pre>
+      </div>
+      <div class="p-4 border-t border-borderDark flex gap-2">
+        <button onclick="closeModal('modal-rules')" class="px-4 py-2.5 rounded-xl bg-obsidian text-gray-300 text-xs font-bold">Close</button>
+        <button onclick="copySecurityRules()" class="flex-1 py-2.5 rounded-xl gold-gradient text-obsidian text-xs font-extrabold flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-copy"></i> Copy Rules to Clipboard
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] hidden bg-card border border-gold/50 text-white px-4 py-2.5 rounded-full shadow-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emeraldAcc"></i>
+    <span id="toast-msg">Done!</span>
+  </div>
+
+  <script>
+    // Aurex Dedicated Firebase Project (aurex-pos)
+    const AUREX_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBg92PsgjR3p2NVeN8vQrYN0EFux8CUM0w",
+      authDomain: "aurex-pos.firebaseapp.com",
+      projectId: "aurex-pos",
+      storageBucket: "aurex-pos.firebasestorage.app",
+      messagingSenderId: "1069710719981",
+      appId: "1:1069710719981:web:76f6bf91c108bd2b0b45e4",
+      measurementId: "G-EZRMSJHNZ9"
+    };
+
+    const PRODUCTION_FIRESTORE_RULES = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSuperAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // 1. Shop Licenses, Plans, PIN Hashes & Device Binding Vault
+    match /aurex_vault/{shopId} {
+      allow get: if isSignedIn();
+      allow list, create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        resource.data.status in ['active', 'trial'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boundDevices', 'lastActiveAt'])
+      );
+    }
+
+    // 2. Global Bank Details, Renewal Notice & Broadcasts (Read-only for POS Clients)
+    match /aurex_system/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // 3. Super Admin SaaS Revenue & Commission Ledger (Strictly Admin Only)
+    match /aurex_payments/{payId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // 4. Client Renewal Slip / Reference Submissions (POS can create; Admin verifies)
+    match /aurex_renewal_requests/{reqId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isSuperAdmin();
+    }
+
+    // 5. Client Shop Workspaces (Active/Trial Shops + Super Admin)
+    match /workspaces/{shopId}/{document=**} {
+      allow read, write: if isSuperAdmin() || (
+        isSignedIn() &&
+        exists(/databases/$(database)/documents/aurex_vault/$(shopId)) &&
+        get(/databases/$(database)/documents/aurex_vault/$(shopId)).data.status in ['active', 'trial']
+      );
+    }
+  }
+}`;
+
+    const QUICK_SERVICES_BY_TYPE = {
+      'Bookshop': [
+        { id: 'svc_bw_copy', name: 'B&W Photocopy', icon: 'fa-copy', price: 15, cost: 5 },
+        { id: 'svc_col_copy', name: 'Color Photocopy', icon: 'fa-palette', price: 60, cost: 20 },
+        { id: 'svc_bw_print', name: 'B&W Printout', icon: 'fa-print', price: 25, cost: 8 },
+        { id: 'svc_laminate', name: 'Laminating (A4)', icon: 'fa-layer-group', price: 120, cost: 40 },
+        { id: 'svc_binding', name: 'Spiral Binding', icon: 'fa-book', price: 200, cost: 65 }
+      ],
+      'Mobile & Electronics': [
+        { id: 'svc_repair', name: 'Repair Labor', icon: 'fa-screwdriver-wrench', price: 1000, cost: 0 },
+        { id: 'svc_sw', name: 'Software / Unlock', icon: 'fa-microchip', price: 1500, cost: 0 },
+        { id: 'svc_glass', name: 'Tempered Fix', icon: 'fa-mobile-screen', price: 650, cost: 180 },
+        { id: 'svc_reload', name: 'Reload / Bill Pay', icon: 'fa-bolt', price: 100, cost: 96 }
+      ],
+      'Hardware & Auto': [
+        { id: 'svc_labor', name: 'Service / Labor', icon: 'fa-wrench', price: 1500, cost: 0 },
+        { id: 'svc_delivery', name: 'Transport / Delivery', icon: 'fa-truck', price: 1000, cost: 300 },
+        { id: 'svc_cut', name: 'Cutting / Fitting', icon: 'fa-scissors', price: 300, cost: 0 }
+      ],
+      'Grocery': [
+        { id: 'svc_delivery', name: 'Home Delivery', icon: 'fa-motorcycle', price: 200, cost: 50 },
+        { id: 'svc_bag', name: 'Shopping Bag', icon: 'fa-bag-shopping', price: 20, cost: 8 }
+      ],
+      'Pharmacy': [
+        { id: 'svc_bp', name: 'BP Check', icon: 'fa-heart-pulse', price: 150, cost: 0 },
+        { id: 'svc_sugar', name: 'Blood Sugar Test', icon: 'fa-droplet', price: 350, cost: 120 },
+        { id: 'svc_delivery', name: 'Medicine Delivery', icon: 'fa-motorcycle', price: 250, cost: 50 }
+      ],
+      'Fashion & Clothing': [
+        { id: 'svc_alter', name: 'Alteration / Hem', icon: 'fa-scissors', price: 350, cost: 0 },
+        { id: 'svc_gift', name: 'Gift Box & Wrap', icon: 'fa-gift', price: 250, cost: 80 },
+        { id: 'svc_delivery', name: 'Courier Delivery', icon: 'fa-truck-fast', price: 400, cost: 250 }
+      ],
+      'Salon & Beauty': [
+        { id: 'svc_cut', name: 'Haircut & Style', icon: 'fa-scissors', price: 1200, cost: 100 },
+        { id: 'svc_beard', name: 'Beard Trim', icon: 'fa-user-tie', price: 500, cost: 50 },
+        { id: 'svc_facial', name: 'Clean-up / Facial', icon: 'fa-spa', price: 2500, cost: 450 },
+        { id: 'svc_treat', name: 'Oil / Hair Treatment', icon: 'fa-wand-magic-sparkles', price: 1800, cost: 350 }
+      ],
+      'General Store': [
+        { id: 'svc_delivery', name: 'Delivery Charge', icon: 'fa-truck-fast', price: 350, cost: 0 },
+        { id: 'svc_service', name: 'Service Charge', icon: 'fa-bolt', price: 500, cost: 0 },
+        { id: 'svc_pack', name: 'Gift Wrapping', icon: 'fa-gift', price: 150, cost: 40 }
+      ]
+    };
+
+    firebase.initializeApp(AUREX_FIREBASE_CONFIG);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+
+    const LS_THEME = 'aurex_admin_theme_v2';
+    let unsubs = [];
+    let currentFilter = 'all';
+    let activeDeviceShopId = null;
+    let activeResetMgrShopId = null;
+    let lastCredentialsPayload = null;
+    let revBarChart = null;
+    let revPieChart = null;
+
+    const state = {
+      shops: [],
+      payments: [],
+      renewalRequests: [],
+      sys: {
+        adminWhatsapp: '',
+        appUrl: '',
+        bankName: 'Commercial Bank',
+        bankBranch: '',
+        accountName: 'Charuka',
+        accountNumber: '',
+        bankAlt: '',
+        renewalNotice: 'Transfer your subscription fee and send the payment slip via WhatsApp (or submit transfer ref below) to unlock within 5 minutes.',
+        priceStarter: 1500,
+        pricePro: 2500,
+        priceAnnual: 20000,
+        broadcast: {
+          enabled: false,
+          title: '',
+          message: '',
+          style: 'gold',
+          updatedAt: 0
+        }
+      }
+    };
+
+    // ==================== HELPERS ====================
+    const fmtRs = (n) => `Rs. ${Number(n || 0).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const fmtShortRs = (n) => `Rs. ${Math.round(Number(n || 0)).toLocaleString('en-LK')}`;
+    const fmtDate = (ts) => ts ? new Date(ts).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Lifetime';
+    const fmtDateTime = (ts) => ts ? fmtDate(ts) + ' ' + new Date(ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : 'Never';
+    const toInputDate = (ts) => {
+      if (!ts) return '';
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+
+    function formatWA(phone) {
+      let clean = (phone || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '94' + clean.slice(1);
+      return clean;
+    }
+
+    function getDaysLeft(expiresAt) {
+      if (!expiresAt) return 9999; // Lifetime
+      return Math.ceil((Number(expiresAt) - Date.now()) / 86400000);
+    }
+
+    function getComputedStatus(s) {
+      if (s.status === 'suspended') return 'suspended';
+      if (s.expiresAt && getDaysLeft(s.expiresAt) <= 0) return 'expired';
+      if (s.status === 'trial') return 'trial';
+      return 'active';
+    }
+
+    async function sha256Hex(str) {
+      const buf = new TextEncoder().encode(String(str || ''));
+      const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').className = type === 'error'
+        ? 'fa-solid fa-circle-exclamation text-crimsonAcc'
+        : 'fa-solid fa-circle-check text-emeraldAcc';
+      t.classList.remove('hidden');
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    window.togglePw = (inpId, eyeId) => {
+      const inp = document.getElementById(inpId);
+      const eye = document.getElementById(eyeId);
+      const hidden = inp.type === 'password';
+      inp.type = hidden ? 'text' : 'password';
+      eye.className = hidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+    };
+
+    // ==================== THEME ====================
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.documentElement.classList.toggle('light', isLight);
+      document.documentElement.classList.toggle('dark', !isLight);
+      document.getElementById('meta-theme-color').setAttribute('content', isLight ? '#f4f6f9' : '#0b0e14');
+      const icon = document.getElementById('admin-theme-icon');
+      if (icon) icon.className = isLight ? 'fa-solid fa-moon text-sm' : 'fa-solid fa-sun text-sm';
+    }
+
+    window.toggleAdminTheme = () => {
+      const next = document.documentElement.classList.contains('light') ? 'dark' : 'light';
+      localStorage.setItem(LS_THEME, next);
+      applyTheme(next);
+      if (!document.getElementById('atab-revenue').classList.contains('hidden')) renderRevenue();
+    };
+    applyTheme(localStorage.getItem(LS_THEME) || 'dark');
+
+    // ==================== ADMIN AUTH & LIVE LISTENERS ====================
+    function showAdminLoginErr(msg) {
+      const el = document.getElementById('admin-login-error');
+      if (!msg) { el.classList.add('hidden'); return; }
+      el.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1.5"></i>${msg}`;
+      el.classList.remove('hidden');
+    }
+
+    window.handleAdminLogin = async () => {
+      const email = document.getElementById('admin-email').value.trim();
+      const pw = document.getElementById('admin-password').value;
+      showAdminLoginErr('');
+      if (!email || !pw) { showAdminLoginErr('Enter Admin email and password.'); return; }
+
+      const btn = document.getElementById('btn-admin-login');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing In...';
+      try {
+        await auth.signInWithEmailAndPassword(email, pw);
+      } catch (err) {
+        const c = err?.code || '';
+        if (c === 'auth/operation-not-allowed') {
+          showAdminLoginErr('Email/Password Sign-in is not enabled in Firebase Console → Authentication.');
+        } else if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/user-not-found') {
+          showAdminLoginErr('Invalid Admin Email or Password. Create Admin user in Firebase Authentication.');
+        } else {
+          showAdminLoginErr(err.message || 'Sign-in failed.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Sign In to Control Center';
+      }
+    };
+
+    window.handleAdminLogout = async () => {
+      unsubs.forEach(u => { try { u(); } catch (e) {} });
+      unsubs = [];
+      await auth.signOut();
+      showToast('Signed out');
+    };
+
+    auth.onAuthStateChanged(user => {
+      const isPasswordAdmin = user && !user.isAnonymous && user.email;
+      if (isPasswordAdmin) {
+        document.getElementById('admin-login-screen').classList.add('hidden');
+        document.getElementById('admin-shell').classList.remove('hidden');
+        document.getElementById('admin-user-email').textContent = `🟢 ${user.email} • aurex-pos`;
+        startAdminListeners();
+      } else {
+        unsubs.forEach(u => { try { u(); } catch (e) {} });
+        unsubs = [];
+        document.getElementById('admin-shell').classList.add('hidden');
+        document.getElementById('admin-login-screen').classList.remove('hidden');
+      }
+    });
+
+    function startAdminListeners() {
+      unsubs.forEach(u => { try { u(); } catch (e) {} });
+      unsubs = [];
+
+      // 1. Shops Vault
+      unsubs.push(db.collection('aurex_vault').onSnapshot(snap => {
+        state.shops = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderShops();
+        populateTargetShopSelect();
+        if (!document.getElementById('atab-revenue').classList.contains('hidden')) renderRevenue();
+      }, err => showToast('Vault sync err: ' + err.message, 'error')));
+
+      // 2. Subscription Revenue Ledger
+      unsubs.push(db.collection('aurex_payments').onSnapshot(snap => {
+        state.payments = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderRevenue();
+      }, err => console.warn('Payments listener:', err.code)));
+
+      // 3. Client Renewal Requests Queue
+      unsubs.push(db.collection('aurex_renewal_requests').onSnapshot(snap => {
+        state.renewalRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderRenewalRequests();
+      }, err => console.warn('Renewal reqs listener:', err.code)));
+
+      // 4. Global Bank, Pricing & Broadcast Config
+      unsubs.push(db.collection('aurex_system').doc('config').onSnapshot(doc => {
+        if (doc.exists) {
+          state.sys = { ...state.sys, ...doc.data() };
+          populateSettingsForm();
+          populateBroadcastForm();
+        }
+      }, err => console.warn('System config listener:', err.code)));
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    window.switchAdminTab = (tab) => {
+      document.querySelectorAll('.admin-tab').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`atab-${tab}`).classList.remove('hidden');
+
+      document.querySelectorAll('.anav-btn').forEach(b => {
+        b.classList.remove('text-gold');
+        b.classList.add('text-gray-500');
+      });
+      document.getElementById(`anav-${tab}`).classList.remove('text-gray-500');
+      document.getElementById(`anav-${tab}`).classList.add('text-gold');
+
+      if (tab === 'shops') renderShops();
+      else if (tab === 'revenue') renderRevenue();
+      else if (tab === 'renewals') renderRenewalRequests();
+      else if (tab === 'broadcasts') { populateBroadcastForm(); populateTargetShopSelect(); }
+      else if (tab === 'settings') populateSettingsForm();
+    };
+
+    // ==================== TAB 1: SHOPS & LICENSES ====================
+    window.setShopFilter = (f) => {
+      currentFilter = f;
+      ['all', 'active', 'trial', 'expiring', 'locked'].forEach(k => {
+        document.getElementById(`sf-${k}`).className = k === f
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold text-obsidian shrink-0'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0';
+      });
+      renderShops();
+    };
+
+    window.renderShops = () => {
+      let activeCount = 0, expiringCount = 0, lockedCount = 0, mrr = 0, totalDevices = 0;
+
+      state.shops.forEach(s => {
+        const st = getComputedStatus(s);
+        const days = getDaysLeft(s.expiresAt);
+        totalDevices += Array.isArray(s.boundDevices) ? s.boundDevices.length : 0;
+
+        if (st === 'active' || st === 'trial') {
+          activeCount++;
+          if (s.expiresAt && days <= 5) expiringCount++;
+          if (st === 'active') {
+            const fee = Number(s.monthlyFee || 0);
+            mrr += s.plan === 'Annual' ? Math.round(fee / 12) : s.plan === 'Lifetime' ? 0 : fee;
+          }
+        } else {
+          lockedCount++;
+        }
+      });
+
+      document.getElementById('kpi-active').textContent = activeCount;
+      document.getElementById('kpi-total-sub').textContent = `Total: ${state.shops.length} • Devices: ${totalDevices}`;
+      document.getElementById('kpi-mrr').textContent = fmtShortRs(mrr);
+      document.getElementById('kpi-expiring').textContent = expiringCount;
+      document.getElementById('kpi-locked').textContent = lockedCount;
+
+      const q = (document.getElementById('shop-search')?.value || '').toLowerCase().trim();
+      const filtered = state.shops.filter(s => {
+        const st = getComputedStatus(s);
+        const days = getDaysLeft(s.expiresAt);
+        const matchQ = !q ||
+          (s.id || '').toLowerCase().includes(q) ||
+          (s.shopName || '').toLowerCase().includes(q) ||
+          (s.ownerName || '').toLowerCase().includes(q) ||
+          (s.ownerPhone || '').includes(q) ||
+          (s.salesAgent || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (currentFilter === 'active') return st === 'active';
+        if (currentFilter === 'trial') return st === 'trial';
+        if (currentFilter === 'expiring') return (st === 'active' || st === 'trial') && s.expiresAt && days <= 5;
+        if (currentFilter === 'locked') return st === 'expired' || st === 'suspended';
+        return true;
+      });
+
+      const grid = document.getElementById('shops-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 text-center py-12 px-4 bg-card border border-borderDark rounded-3xl space-y-2.5">
+            <i class="fa-solid fa-store text-4xl text-gold/40"></i>
+            <h3 class="text-base font-bold text-white">No Client Shops Found</h3>
+            <p class="text-xs text-gray-400">Tap <b>+ New Shop</b> above to create a client license &amp; Shop ID.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => {
+        const st = getComputedStatus(s);
+        const days = getDaysLeft(s.expiresAt);
+        const isLocked = st === 'expired' || st === 'suspended';
+        const isSuspended = s.status === 'suspended';
+        const boundCount = Array.isArray(s.boundDevices) ? s.boundDevices.length : 0;
+        const maxDev = Number(s.maxDevices || 2);
+
+        const badgeStyle = st === 'active'
+          ? (s.expiresAt && days <= 5 ? 'bg-amberAcc/20 text-amberAcc' : 'bg-emeraldAcc/15 text-emeraldAcc')
+          : st === 'trial' ? 'bg-blue-500/20 text-blue-400'
+          : 'bg-crimsonAcc/20 text-crimsonAcc';
+
+        const badgeLabel = isSuspended ? 'LOCKED'
+          : st === 'expired' ? 'EXPIRED'
+          : st === 'trial' ? `TRIAL (${days}d)`
+          : !s.expiresAt ? 'LIFETIME'
+          : days <= 5 ? `EXPIRING (${days}d)` : `ACTIVE (${days}d)`;
+
+        return `
+          <div class="bg-card border ${isLocked ? 'border-crimsonAcc/40' : s.expiresAt && days <= 5 ? 'border-amberAcc/40' : 'border-borderDark'} rounded-2xl p-4 space-y-3 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-gold/15 text-goldBright">${s.id}</span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeStyle}">${badgeLabel}</span>
+                    ${s.salesAgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amberAcc/15 text-amberAcc"><i class="fa-solid fa-handshake mr-0.5"></i> ${s.salesAgent} (${s.commissionPct || 0}%)</span>` : ''}
+                  </div>
+                  <h3 class="text-base font-extrabold text-white mt-1.5 truncate">${s.shopName || s.id}</h3>
+                  <p class="text-[11px] text-gray-400 truncate">
+                    ${s.ownerName || 'Owner'} • ${s.ownerPhone || 'No phone'} • ${s.businessType || 'Retail'}
+                  </p>
+                </div>
+                <div class="text-right shrink-0">
+                  <p class="text-xs font-extrabold text-goldBright">${s.plan || 'Pro'}</p>
+                  <p class="text-[11px] font-bold text-white">${fmtShortRs(s.monthlyFee || 0)}</p>
+                  <p class="text-[10px] text-gray-400">${fmtDate(s.expiresAt)}</p>
+                </div>
+              </div>
+
+              ${s.customNotice ? `<div class="text-[10px] bg-gold/10 border border-gold/30 text-goldBright rounded-lg px-2.5 py-1 truncate"><i class="fa-solid fa-bullhorn mr-1"></i> ${s.customNotice}</div>` : ''}
+
+              <div class="flex items-center justify-between text-[10px] text-gray-400 bg-obsidian border border-borderDark rounded-xl px-3 py-1.5">
+                <span>Devices: <b class="text-goldBright">${boundCount}/${maxDev}</b></span>
+                <span>Last Active: <b class="text-gray-200">${s.lastActiveAt ? fmtDate(s.lastActiveAt) : 'Never'}</b></span>
+              </div>
+            </div>
+
+            <!-- Action Grid -->
+            <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-borderDark/80">
+              <button onclick="openRenewModal('${s.id}')" class="py-2 px-1 rounded-xl bg-emeraldAcc/15 border border-emeraldAcc/30 text-emeraldAcc font-bold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+                <i class="fa-solid fa-rotate"></i> Renew
+              </button>
+              <button onclick="toggleSuspendShop('${s.id}')" class="py-2 px-1 rounded-xl ${isSuspended ? 'bg-gold/20 border border-gold/40 text-goldBright' : 'bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc'} font-bold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+                <i class="fa-solid ${isSuspended ? 'fa-lock-open' : 'fa-lock'}"></i> ${isSuspended ? 'Unlock' : 'Lock'}
+              </button>
+              <button onclick="sendShopWhatsApp('${s.id}', ${isLocked || (s.expiresAt && days <= 5) ? "'reminder'" : "'welcome'"})" class="py-2 px-1 rounded-xl bg-obsidian border border-borderDark text-emeraldAcc font-bold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+                <i class="fa-brands fa-whatsapp"></i> ${isLocked || (s.expiresAt && days <= 5) ? 'Remind' : 'Send ID'}
+              </button>
+              <button onclick="openEditShopModal('${s.id}')" class="py-2 px-1 rounded-xl bg-obsidian border border-borderDark text-gray-300 font-bold text-[10.5px] flex items-center justify-center gap-1 active:scale-95 transition">
+                <i class="fa-solid fa-pen"></i> Edit
+              </button>
+
+              <button onclick="openDevicesModal('${s.id}')" class="py-1.5 px-1 rounded-xl bg-obsidian border border-borderDark text-gray-300 text-[10px] font-bold flex items-center justify-center gap-1 hover:border-gold">
+                <i class="fa-solid fa-mobile-screen text-gold"></i> Dev(${boundCount})
+              </button>
+              <button onclick="openResetMgrPinModal('${s.id}')" class="py-1.5 px-1 rounded-xl bg-obsidian border border-borderDark text-amberAcc text-[10px] font-bold flex items-center justify-center gap-1">
+                <i class="fa-solid fa-key"></i> MgrPIN
+              </button>
+              <button onclick="inspectShopStats('${s.id}')" class="py-1.5 px-1 rounded-xl bg-obsidian border border-borderDark text-blue-400 text-[10px] font-bold flex items-center justify-center gap-1">
+                <i class="fa-solid fa-chart-simple"></i> Stats
+              </button>
+              <button onclick="downloadFullShopBackup('${s.id}')" class="py-1.5 px-1 rounded-xl bg-obsidian border border-borderDark text-emeraldAcc text-[10px] font-bold flex items-center justify-center gap-1">
+                <i class="fa-solid fa-cloud-arrow-down"></i> Backup
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // ==================== CREATE / EDIT SHOP ====================
+    window.generateNextShopId = () => {
+      const nums = state.shops.map(s => parseInt((s.id || '').replace(/\D/g, ''), 10)).filter(n => !isNaN(n));
+      const next = nums.length ? Math.max(...nums) + 1 : 1001;
+      document.getElementById('sform-id').value = `AX-${next}`;
+    };
+
+    window.generateRandomPin = () => {
+      document.getElementById('sform-pin').value = String(Math.floor(100000 + Math.random() * 900000));
+    };
+
+    window.applyPlanPreset = () => {
+      const plan = document.getElementById('sform-plan').value;
+      const now = Date.now();
+      if (plan === 'Trial') {
+        document.getElementById('sform-fee').value = 0;
+        document.getElementById('sform-status').value = 'trial';
+        document.getElementById('sform-expiry').value = toInputDate(now + 7 * 86400000);
+      } else if (plan === 'Starter') {
+        document.getElementById('sform-fee').value = state.sys.priceStarter ?? 1500;
+        document.getElementById('sform-status').value = 'active';
+        document.getElementById('sform-maxdev').value = 1;
+        document.getElementById('sform-expiry').value = toInputDate(now + 30 * 86400000);
+      } else if (plan === 'Pro') {
+        document.getElementById('sform-fee').value = state.sys.pricePro ?? 2500;
+        document.getElementById('sform-status').value = 'active';
+        document.getElementById('sform-maxdev').value = 3;
+        document.getElementById('sform-expiry').value = toInputDate(now + 30 * 86400000);
+      } else if (plan === 'Annual') {
+        document.getElementById('sform-fee').value = state.sys.priceAnnual ?? 20000;
+        document.getElementById('sform-status').value = 'active';
+        document.getElementById('sform-maxdev').value = 3;
+        document.getElementById('sform-expiry').value = toInputDate(now + 365 * 86400000);
+      } else if (plan === 'Lifetime') {
+        document.getElementById('sform-status').value = 'active';
+        document.getElementById('sform-expiry').value = '';
+      }
+    };
+
+    window.openCreateShopModal = () => {
+      document.getElementById('sform-mode').value = 'create';
+      document.getElementById('sform-title').innerHTML = '<i class="fa-solid fa-store text-gold"></i> Create New Client Shop';
+      const idInp = document.getElementById('sform-id');
+      idInp.disabled = false;
+      generateNextShopId();
+      document.getElementById('sform-gen-id-btn').classList.remove('hidden');
+      document.getElementById('sform-prefix').value = 'AX';
+      document.getElementById('sform-name').value = '';
+      document.getElementById('sform-biztype').value = 'General Store';
+      document.getElementById('sform-owner').value = '';
+      document.getElementById('sform-phone').value = '';
+      document.getElementById('sform-address').value = '';
+      document.getElementById('sform-plan').value = 'Pro';
+      applyPlanPreset();
+      document.getElementById('sform-pin-lbl').textContent = 'Shop Access PIN *';
+      generateRandomPin();
+      document.getElementById('sform-init-mgr-wrap').classList.remove('hidden');
+      document.getElementById('sform-init-mgr-pin').value = '';
+      document.getElementById('sform-agent').value = '';
+      document.getElementById('sform-comm-pct').value = '';
+      document.getElementById('sform-note').value = '';
+      document.getElementById('sform-log-init-wrap').classList.remove('hidden');
+      document.getElementById('sform-log-init').checked = true;
+      document.getElementById('sform-delete-btn').classList.add('hidden');
+      openModal('modal-shop-form');
+    };
+
+    window.openEditShopModal = (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      document.getElementById('sform-mode').value = 'edit';
+      document.getElementById('sform-title').innerHTML = `<i class="fa-solid fa-pen text-gold"></i> Edit Shop (${s.id})`;
+      const idInp = document.getElementById('sform-id');
+      idInp.value = s.id;
+      idInp.disabled = true;
+      document.getElementById('sform-gen-id-btn').classList.add('hidden');
+      document.getElementById('sform-prefix').value = s.billPrefix || 'AX';
+      document.getElementById('sform-name').value = s.shopName || '';
+      document.getElementById('sform-biztype').value = s.businessType || 'General Store';
+      document.getElementById('sform-owner').value = s.ownerName || '';
+      document.getElementById('sform-phone').value = s.ownerPhone || '';
+      document.getElementById('sform-address').value = s.shopAddress || '';
+      document.getElementById('sform-plan').value = s.plan || 'Pro';
+      document.getElementById('sform-fee').value = s.monthlyFee ?? 2500;
+      document.getElementById('sform-expiry').value = s.expiresAt ? toInputDate(s.expiresAt) : '';
+      document.getElementById('sform-status').value = s.status || 'active';
+      document.getElementById('sform-pin-lbl').textContent = 'New Access PIN (blank = keep current)';
+      document.getElementById('sform-pin').value = '';
+      document.getElementById('sform-maxdev').value = s.maxDevices || 2;
+      document.getElementById('sform-init-mgr-wrap').classList.add('hidden');
+      document.getElementById('sform-agent').value = s.salesAgent || '';
+      document.getElementById('sform-comm-pct').value = s.commissionPct || '';
+      document.getElementById('sform-note').value = s.note || '';
+      document.getElementById('sform-log-init-wrap').classList.add('hidden');
+      document.getElementById('sform-delete-btn').classList.remove('hidden');
+      openModal('modal-shop-form');
+    };
+
+    window.saveShopForm = async () => {
+      const mode = document.getElementById('sform-mode').value;
+      const shopId = document.getElementById('sform-id').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const billPrefix = document.getElementById('sform-prefix').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'AX';
+      const shopName = document.getElementById('sform-name').value.trim();
+      const businessType = document.getElementById('sform-biztype').value;
+      const ownerName = document.getElementById('sform-owner').value.trim();
+      const ownerPhone = document.getElementById('sform-phone').value.trim();
+      const shopAddress = document.getElementById('sform-address').value.trim();
+      const plan = document.getElementById('sform-plan').value;
+      const monthlyFee = Math.max(0, Number(document.getElementById('sform-fee').value || 0));
+      const expiryStr = document.getElementById('sform-expiry').value;
+      const status = document.getElementById('sform-status').value;
+      const pinRaw = document.getElementById('sform-pin').value.trim();
+      const maxDevices = Math.max(1, parseInt(document.getElementById('sform-maxdev').value || '2', 10));
+      const initMgrPin = document.getElementById('sform-init-mgr-pin').value.trim();
+      const salesAgent = document.getElementById('sform-agent').value.trim();
+      const commissionPct = Math.max(0, Math.min(100, Number(document.getElementById('sform-comm-pct').value || 0)));
+      const note = document.getElementById('sform-note').value.trim();
+
+      if (!shopId || !shopName) { showToast('Shop ID and Shop Name are required!', 'error'); return; }
+      if (mode === 'create' && pinRaw.length < 4) { showToast('Access PIN must be at least 4 characters!', 'error'); return; }
+      if (mode === 'edit' && pinRaw && pinRaw.length < 4) { showToast('New Access PIN must be at least 4 characters!', 'error'); return; }
+
+      const expiresAt = (plan === 'Lifetime' || !expiryStr) ? null : new Date(expiryStr + 'T23:59:59').getTime();
+
+      const btn = document.getElementById('btn-save-shop');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        if (mode === 'create') {
+          const existsSnap = await db.collection('aurex_vault').doc(shopId).get();
+          if (existsSnap.exists) { showToast(`Shop ID "${shopId}" already exists!`, 'error'); return; }
+
+          const pinHash = await sha256Hex(pinRaw);
+          const now = Date.now();
+
+          await db.collection('aurex_vault').doc(shopId).set({
+            shopName, businessType, ownerName, ownerPhone, shopAddress, billPrefix,
+            plan, monthlyFee, pinHash, maxDevices, expiresAt, status,
+            salesAgent, commissionPct, note, customNotice: '',
+            boundDevices: [], createdAt: now, lastActiveAt: null
+          });
+
+          const ws = db.collection('workspaces').doc(shopId);
+          await ws.collection('shopSettings').doc('config').set({
+            shopName,
+            businessType,
+            shopPhone: ownerPhone,
+            shopAddress,
+            receiptFooter: `Thank you for shopping at ${shopName}!`,
+            billPrefix,
+            lastBillNum: 1000,
+            quickServices: QUICK_SERVICES_BY_TYPE[businessType] || QUICK_SERVICES_BY_TYPE['General Store']
+          }, { merge: true });
+
+          await ws.collection('shopSettings').doc('manager_security').set({
+            pinHash: initMgrPin.length >= 4 ? await sha256Hex(initMgrPin) : null,
+            protectProductDelete: true,
+            protectCustomerDelete: true,
+            protectExpenseDelete: true,
+            protectLoanReverse: true,
+            updatedAt: now
+          }, { merge: true });
+
+          if (document.getElementById('sform-log-init').checked && monthlyFee > 0) {
+            await recordPaymentEntry(shopId, shopName, 'Initial Subscription', monthlyFee, `${plan} Plan activation`, salesAgent, commissionPct);
+          }
+
+          closeModal('modal-shop-form');
+          showCredentialsModal({ shopId, shopName, pinRaw, ownerPhone, plan, monthlyFee, maxDevices, expiresAt, initMgrPin });
+          showToast(`Shop ${shopId} created!`);
+        } else {
+          const updateData = {
+            shopName, businessType, ownerName, ownerPhone, shopAddress, billPrefix,
+            plan, monthlyFee, maxDevices, expiresAt, status,
+            salesAgent, commissionPct, note, updatedAt: Date.now()
+          };
+          if (pinRaw) updateData.pinHash = await sha256Hex(pinRaw);
+          await db.collection('aurex_vault').doc(shopId).update(updateData);
+          await db.collection('workspaces').doc(shopId).collection('shopSettings').doc('config').set({
+            shopName, billPrefix, businessType
+          }, { merge: true });
+
+          closeModal('modal-shop-form');
+          if (pinRaw) {
+            showCredentialsModal({ shopId, shopName, pinRaw, ownerPhone, plan, monthlyFee, maxDevices, expiresAt, initMgrPin: '' });
+          }
+          showToast(`Shop ${shopId} updated!`);
+        }
+      } catch (err) {
+        showToast('Save error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Shop License';
+      }
+    };
+
+    window.deleteEditingShop = async () => {
+      const shopId = document.getElementById('sform-id').value;
+      if (!shopId) return;
+      if (!confirm(`DELETE shop license "${shopId}"? All devices will be locked out immediately.`)) return;
+      await db.collection('aurex_vault').doc(shopId).delete();
+      closeModal('modal-shop-form');
+      showToast(`Shop ${shopId} deleted`);
+    };
+
+    function showCredentialsModal(data) {
+      lastCredentialsPayload = data;
+      const lines = [
+        `*Welcome to AUREX POS* ✨`,
+        `Your Cloud POS account is ready!`,
+        `--------------------------`,
+        `Shop: *${data.shopName}*`,
+        `Shop ID: *${data.shopId}*`,
+        `Access PIN: *${data.pinRaw}*`,
+        data.initMgrPin ? `Manager PIN: *${data.initMgrPin}*` : `Manager PIN: Create on 1st use inside POS`,
+        `Plan: ${data.plan} (Valid until ${fmtDate(data.expiresAt)})`,
+        `Devices Allowed: ${data.maxDevices}`,
+        state.sys.appUrl ? `App Link: ${state.sys.appUrl}` : '',
+        `--------------------------`,
+        `Open the link on Chrome/Safari and tap *Install App* to add Aurex POS to your Home Screen.`
+      ].filter(Boolean);
+      lastCredentialsPayload.text = lines.join('\n');
+      document.getElementById('cred-box').innerHTML = lines.map(l => `<div>${l.replace(/\*(.*?)\*/g, '<b class="text-goldBright">$1</b>')}</div>`).join('');
+      openModal('modal-credentials');
+    }
+
+    window.copyCredentialsText = async () => {
+      if (!lastCredentialsPayload) return;
+      await navigator.clipboard.writeText(lastCredentialsPayload.text);
+      showToast('Credentials copied!');
+    };
+
+    window.sendCredentialsWhatsApp = () => {
+      if (!lastCredentialsPayload) return;
+      window.open(`https://wa.me/${formatWA(lastCredentialsPayload.ownerPhone)}?text=${encodeURIComponent(lastCredentialsPayload.text)}`, '_blank');
+    };
+
+    // ==================== 1-CLICK RENEW, LOCK & WHATSAPP ====================
+    window.openRenewModal = (shopId, reqId = '', presetAmt = null, presetNote = 'Bank Transfer') => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      document.getElementById('renew-shop-id').value = s.id;
+      document.getElementById('renew-req-id').value = reqId || '';
+      document.getElementById('renew-shop-title').textContent = `${s.shopName} (${s.id})`;
+      document.getElementById('renew-current-exp').textContent = `Current Expiry: ${fmtDate(s.expiresAt)} (${s.expiresAt ? getDaysLeft(s.expiresAt) + ' days' : 'Lifetime'})`;
+
+      const agentEl = document.getElementById('renew-agent-info');
+      if (s.salesAgent && Number(s.commissionPct || 0) > 0) {
+        agentEl.textContent = `Sales Partner: ${s.salesAgent} (${s.commissionPct}% commission auto-logged)`;
+        agentEl.classList.remove('hidden');
+      } else {
+        agentEl.classList.add('hidden');
+      }
+
+      document.getElementById('renew-days').value = 30;
+      document.getElementById('renew-amount').value = presetAmt !== null ? presetAmt : (s.monthlyFee || state.sys.pricePro || 2500);
+      document.getElementById('renew-note').value = presetNote;
+      document.getElementById('renew-send-wa').checked = true;
+      openModal('modal-renew');
+    };
+
+    window.setRenewPreset = (days, forcedAmt) => {
+      const s = state.shops.find(x => x.id === document.getElementById('renew-shop-id').value);
+      document.getElementById('renew-days').value = days;
+      if (forcedAmt !== null) {
+        document.getElementById('renew-amount').value = forcedAmt;
+      } else if (s) {
+        const baseMo = Number(s.monthlyFee || state.sys.pricePro || 2500);
+        if (days >= 365) document.getElementById('renew-amount').value = state.sys.priceAnnual || baseMo * 10;
+        else if (days >= 90) document.getElementById('renew-amount').value = baseMo * 3;
+        else document.getElementById('renew-amount').value = baseMo;
+      }
+    };
+
+    window.confirmRenewShop = async () => {
+      const shopId = document.getElementById('renew-shop-id').value;
+      const reqId = document.getElementById('renew-req-id').value;
+      const days = Math.max(1, Number(document.getElementById('renew-days').value || 30));
+      const amount = Math.max(0, Number(document.getElementById('renew-amount').value || 0));
+      const note = document.getElementById('renew-note').value.trim() || 'Renewal';
+      const sendWa = document.getElementById('renew-send-wa').checked;
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+
+      const baseTime = Math.max(Date.now(), Number(s.expiresAt || 0));
+      const newExpiry = baseTime + days * 86400000;
+
+      try {
+        await db.collection('aurex_vault').doc(shopId).update({
+          expiresAt: newExpiry,
+          status: 'active',
+          updatedAt: Date.now()
+        });
+
+        if (amount > 0) {
+          await recordPaymentEntry(
+            shopId, s.shopName,
+            days >= 365 ? 'Annual Renewal' : 'Monthly Renewal',
+            amount, `+${days} days • ${note}`,
+            s.salesAgent || '', Number(s.commissionPct || 0)
+          );
+        }
+
+        if (reqId) {
+          await db.collection('aurex_renewal_requests').doc(reqId).update({
+            status: 'approved',
+            approvedAt: Date.now()
+          });
+        }
+
+        closeModal('modal-renew');
+        showToast(`${s.shopName} renewed +${days} days & unlocked!`);
+
+        if (sendWa && s.ownerPhone) {
+          const msg = [
+            `*AUREX POS — Renewal Confirmed* ✅`,
+            `Shop: *${s.shopName}* (${s.id})`,
+            `Extended: *+${days} Days*`,
+            amount > 0 ? `Fee Received: *${fmtRs(amount)}*` : '',
+            `New Valid Until: *${fmtDate(newExpiry)}*`,
+            ``,
+            `Your Aurex POS is now unlocked and active. Thank you!`
+          ].filter(Boolean).join('\n');
+          window.open(`https://wa.me/${formatWA(s.ownerPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+      } catch (err) {
+        showToast('Renewal error: ' + err.message, 'error');
+      }
+    };
+
+    window.toggleSuspendShop = async (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      const isSuspended = s.status === 'suspended';
+      if (!confirm(isSuspended ? `UNLOCK "${s.shopName}" (${s.id})?` : `LOCK / SUSPEND "${s.shopName}" (${s.id})? Their POS will lock in real time.`)) return;
+      await db.collection('aurex_vault').doc(shopId).update({
+        status: isSuspended ? 'active' : 'suspended',
+        updatedAt: Date.now()
+      });
+      showToast(isSuspended ? `${s.shopName} unlocked!` : `${s.shopName} locked!`);
+    };
+
+    window.sendShopWhatsApp = (shopId, mode) => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      let msg = '';
+      if (mode === 'welcome') {
+        msg = [
+          `*AUREX POS — Shop Account Details* ✨`,
+          `Shop: *${s.shopName}*`,
+          `Shop ID: *${s.id}*`,
+          `Plan: ${s.plan || 'Pro'} (Valid until ${fmtDate(s.expiresAt)})`,
+          state.sys.appUrl ? `App Link: ${state.sys.appUrl}` : '',
+          `*(Use your assigned Access PIN to sign in)*`
+        ].filter(Boolean).join('\n');
+      } else {
+        const days = getDaysLeft(s.expiresAt);
+        msg = [
+          `*AUREX POS — Subscription Renewal Reminder* 🔔`,
+          `Hello ${s.ownerName || s.shopName},`,
+          days <= 0
+            ? `Your Aurex POS subscription for *${s.shopName}* (${s.id}) has *expired*.`
+            : `Your Aurex POS subscription for *${s.shopName}* (${s.id}) expires in *${days} day(s)* (${fmtDate(s.expiresAt)}).`,
+          ``,
+          `Renewal Fee: *${fmtRs(s.monthlyFee || 0)}*`,
+          state.sys.bankName ? `Bank: *${state.sys.bankName}*${state.sys.bankBranch ? ' (' + state.sys.bankBranch + ')' : ''}` : '',
+          state.sys.accountName ? `Account Name: ${state.sys.accountName}` : '',
+          state.sys.accountNumber ? `Account No: *${state.sys.accountNumber}*` : '',
+          state.sys.bankAlt ? `Other: ${state.sys.bankAlt}` : '',
+          ``,
+          `Please reply with your payment slip to renew immediately. Thank you!`
+        ].filter(Boolean).join('\n');
+      }
+      window.open(`https://wa.me/${formatWA(s.ownerPhone)}?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    // ==================== DEVICES, MGR PIN RESET, STATS & BACKUP ====================
+    window.openDevicesModal = (shopId) => {
+      activeDeviceShopId = shopId;
+      renderDevicesModal();
+      openModal('modal-devices');
+    };
+
+    function renderDevicesModal() {
+      const s = state.shops.find(x => x.id === activeDeviceShopId);
+      if (!s) return;
+      const list = Array.isArray(s.boundDevices) ? s.boundDevices : [];
+      document.getElementById('dev-modal-sub').textContent = `${s.shopName} (${s.id}) • ${list.length} / ${s.maxDevices || 2} devices bound`;
+      const container = document.getElementById('dev-modal-list');
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No devices bound to this shop yet.</p>`;
+        return;
+      }
+      container.innerHTML = list.map((d, i) => `
+        <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${d.label || 'POS Device'} <span class="font-mono text-goldBright">(${d.id})</span></p>
+            <p class="text-[10px] text-gray-400">Bound: ${fmtDateTime(d.boundAt)}</p>
+          </div>
+          <button onclick="unbindSingleDevice(${i})" class="px-2.5 py-1.5 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-[11px] font-bold shrink-0">Remove</button>
+        </div>
+      `).join('');
+    }
+
+    window.unbindSingleDevice = async (idx) => {
+      const s = state.shops.find(x => x.id === activeDeviceShopId);
+      if (!s) return;
+      const updated = (s.boundDevices || []).filter((_, i) => i !== idx);
+      await db.collection('aurex_vault').doc(s.id).update({ boundDevices: updated });
+      showToast('Device unbound!');
+      setTimeout(renderDevicesModal, 250);
+    };
+
+    window.unbindAllDevicesForActiveShop = async () => {
+      const s = state.shops.find(x => x.id === activeDeviceShopId);
+      if (!s) return;
+      if (!confirm(`Unbind ALL devices for ${s.shopName}?`)) return;
+      await db.collection('aurex_vault').doc(s.id).update({ boundDevices: [] });
+      closeModal('modal-devices');
+      showToast('All devices unbound!');
+    };
+
+    window.openResetMgrPinModal = (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      activeResetMgrShopId = shopId;
+      document.getElementById('rmgr-shop-info').innerHTML = `Reset Shop Manager PIN for <b class="text-white">${s.shopName}</b> (<span class="font-mono text-goldBright">${s.id}</span>).`;
+      document.getElementById('rmgr-temp-pin').value = '';
+      openModal('modal-reset-mgr');
+    };
+
+    window.executeResetShopManagerPin = async () => {
+      const shopId = activeResetMgrShopId;
+      if (!shopId) return;
+      const tempPin = document.getElementById('rmgr-temp-pin').value.trim();
+      if (tempPin && tempPin.length < 4) { showToast('Temporary PIN must be at least 4 characters (or blank)', 'error'); return; }
+
+      try {
+        const pinHash = tempPin ? await sha256Hex(tempPin) : null;
+        await db.collection('workspaces').doc(shopId).collection('shopSettings').doc('manager_security').set({
+          pinHash, password: null, updatedAt: Date.now()
+        }, { merge: true });
+        await db.collection('workspaces').doc(shopId).collection('managerLogs').add({
+          action: 'ADMIN_MANAGER_PIN_RESET',
+          targetRef: 'Manager Security',
+          details: tempPin ? 'Super Admin set temporary Manager PIN' : 'Super Admin cleared Manager PIN for fresh setup',
+          reason: 'Super Admin PIN recovery',
+          createdAt: Date.now()
+        });
+        closeModal('modal-reset-mgr');
+        showToast(tempPin ? `Manager PIN reset to ${tempPin}!` : 'Manager PIN cleared!');
+      } catch (err) {
+        showToast('Reset error: ' + err.message, 'error');
+      }
+    };
+
+    window.inspectShopStats = async (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      document.getElementById('stats-shop-name').innerHTML = `<i class="fa-solid fa-chart-simple text-gold"></i> ${s?.shopName || shopId} (${shopId})`;
+      document.getElementById('stats-grid-body').innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading live workspace data...</div>`;
+      openModal('modal-stats');
+      try {
+        const ws = db.collection('workspaces').doc(shopId);
+        const [p, c, b, l, m] = await Promise.all([
+          ws.collection('products').get(),
+          ws.collection('customers').get(),
+          ws.collection('bills').get(),
+          ws.collection('bizLoans').get(),
+          ws.collection('managerLogs').get()
+        ]);
+        const salesVol = b.docs.reduce((sum, d) => {
+          const dt = d.data();
+          return dt.status === 'Voided' ? sum : sum + Number(dt.total || 0);
+        }, 0);
+        document.getElementById('stats-grid-body').innerHTML = `
+          <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Products</p><p class="text-lg font-black text-white">${p.size}</p></div>
+          <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Customers</p><p class="text-lg font-black text-white">${c.size}</p></div>
+          <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Bills Issued</p><p class="text-lg font-black text-goldBright">${b.size}</p></div>
+          <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Biz Loans</p><p class="text-lg font-black text-white">${l.size}</p></div>
+          <div class="bg-obsidian border border-gold/30 rounded-xl p-3 text-center col-span-2"><p class="text-[10px] text-gold">Total Shop Sales Volume</p><p class="text-lg font-black text-emeraldAcc">${fmtRs(salesVol)}</p><p class="text-[10px] text-gray-400 mt-0.5">Manager Audit Logs: ${m.size}</p></div>
+        `;
+      } catch (err) {
+        document.getElementById('stats-grid-body').innerHTML = `<p class="col-span-2 text-xs text-crimsonAcc text-center py-4">${err.message}</p>`;
+      }
+    };
+
+    window.downloadFullShopBackup = async (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      showToast(`Fetching full backup for ${shopId}...`);
+      try {
+        const ws = db.collection('workspaces').doc(shopId);
+        const [cfgDoc, mgrDoc, prods, custs, bills, txs, loans, logs] = await Promise.all([
+          ws.collection('shopSettings').doc('config').get(),
+          ws.collection('shopSettings').doc('manager_security').get(),
+          ws.collection('products').get(),
+          ws.collection('customers').get(),
+          ws.collection('bills').get(),
+          ws.collection('transactions').get(),
+          ws.collection('bizLoans').get(),
+          ws.collection('managerLogs').get()
+        ]);
+        const backup = {
+          exportedAt: Date.now(),
+          exportedBy: 'Aurex Super Admin v2',
+          shopId,
+          vaultLicense: s || {},
+          settings: cfgDoc.exists ? cfgDoc.data() : {},
+          managerSecurity: mgrDoc.exists ? mgrDoc.data() : {},
+          products: prods.docs.map(d => ({ id: d.id, ...d.data() })),
+          customers: custs.docs.map(d => ({ id: d.id, ...d.data() })),
+          bills: bills.docs.map(d => ({ id: d.id, ...d.data() })),
+          transactions: txs.docs.map(d => ({ id: d.id, ...d.data() })),
+          bizLoans: loans.docs.map(d => ({ id: d.id, ...d.data() })),
+          managerLogs: logs.docs.map(d => ({ id: d.id, ...d.data() }))
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `Aurex_FullBackup_${shopId}_${toInputDate(Date.now())}.json`;
+        a.click();
+        showToast(`Backup downloaded (${backup.bills.length} bills, ${backup.managerLogs.length} audit logs)!`);
+      } catch (err) {
+        showToast('Backup error: ' + err.message, 'error');
+      }
+    };
+
+    // ==================== TAB 2: REVENUE & COMMISSIONS ====================
+    async function recordPaymentEntry(shopId, shopName, feeType, amount, note, salesAgent = '', commissionPct = 0) {
+      const id = 'pay_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+      const amt = Number(amount || 0);
+      const commAmt = salesAgent && commissionPct > 0 ? Math.round((amt * commissionPct) / 100) : 0;
+      const entry = {
+        id, shopId, shopName, feeType, amount: amt, note,
+        salesAgent: salesAgent || '',
+        commissionPct: Number(commissionPct || 0),
+        commissionAmount: commAmt,
+        commissionPaid: commAmt <= 0,
+        createdAt: Date.now()
+      };
+      await db.collection('aurex_payments').doc(id).set(entry);
+    }
+
+    window.renderRevenue = () => {
+      const now = new Date();
+      const total = state.payments.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const thisMonth = state.payments
+        .filter(p => {
+          const d = new Date(p.createdAt || 0);
+          return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        })
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+
+      const projected30d = state.shops.reduce((s, sh) => {
+        if (sh.status === 'suspended' || !sh.expiresAt) return s;
+        const dLeft = getDaysLeft(sh.expiresAt);
+        return (dLeft >= -5 && dLeft <= 30) ? s + Number(sh.monthlyFee || 0) : s;
+      }, 0);
+
+      const commOwed = state.payments.reduce((s, p) => (!p.commissionPaid && Number(p.commissionAmount || 0) > 0) ? s + Number(p.commissionAmount) : s, 0);
+
+      document.getElementById('rev-total-collected').textContent = fmtShortRs(total);
+      document.getElementById('rev-month-collected').textContent = fmtShortRs(thisMonth);
+      document.getElementById('rev-projected-30d').textContent = fmtShortRs(projected30d);
+      document.getElementById('rev-comm-owed').textContent = fmtShortRs(commOwed);
+
+      renderRevenueCharts();
+      renderAgentCommissions();
+
+      const listEl = document.getElementById('admin-payments-list');
+      if (state.payments.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-gray-500">No subscription payments logged yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.payments.map(p => `
+        <div class="bg-card border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-gold/15 text-goldBright">${p.shopId}</span>
+              <p class="text-xs font-bold text-white truncate">${p.shopName}</p>
+              ${p.salesAgent && p.commissionAmount > 0 ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${p.commissionPaid ? 'bg-emeraldAcc/15 text-emeraldAcc' : 'bg-amberAcc/20 text-amberAcc'}">${p.salesAgent}: ${fmtShortRs(p.commissionAmount)} ${p.commissionPaid ? '✓' : 'Due'}</span>` : ''}
+            </div>
+            <p class="text-[10px] text-gray-400 mt-0.5 truncate">${p.feeType} • ${p.note || ''} • ${fmtDateTime(p.createdAt)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-emeraldAcc">+ ${fmtShortRs(p.amount)}</span>
+            ${p.salesAgent && p.commissionAmount > 0 && !p.commissionPaid ? `<button onclick="markCommissionPaid('${p.id}')" title="Mark Agent Commission Paid" class="px-2 py-1 rounded-lg bg-amberAcc/20 text-amberAcc text-[10px] font-bold">Pay Comm</button>` : ''}
+            <button onclick="deletePayment('${p.id}')" class="text-gray-500 hover:text-crimsonAcc text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    function renderAgentCommissions() {
+      const agents = {};
+      state.payments.forEach(p => {
+        if (!p.salesAgent || Number(p.commissionAmount || 0) <= 0) return;
+        if (!agents[p.salesAgent]) agents[p.salesAgent] = { earned: 0, owed: 0, deals: 0 };
+        agents[p.salesAgent].earned += Number(p.commissionAmount || 0);
+        if (!p.commissionPaid) agents[p.salesAgent].owed += Number(p.commissionAmount || 0);
+        agents[p.salesAgent].deals++;
+      });
+      const names = Object.keys(agents);
+      const card = document.getElementById('agent-comm-card');
+      card.classList.toggle('hidden', names.length === 0);
+      if (names.length === 0) return;
+
+      document.getElementById('agent-comm-list').innerHTML = names.map(nm => {
+        const a = agents[nm];
+        return `
+          <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-extrabold text-white">${nm}</p>
+              <p class="text-[10px] text-gray-400">${a.deals} payment(s) • Total: ${fmtShortRs(a.earned)}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-extrabold ${a.owed > 0 ? 'text-amberAcc' : 'text-emeraldAcc'}">${a.owed > 0 ? fmtShortRs(a.owed) + ' Due' : 'All Paid'}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.markCommissionPaid = async (payId) => {
+      await db.collection('aurex_payments').doc(payId).update({ commissionPaid: true, commissionPaidAt: Date.now() });
+      showToast('Agent commission marked as paid!');
+    };
+
+    function renderRevenueCharts() {
+      if (typeof Chart === 'undefined') return;
+      const isLight = document.documentElement.classList.contains('light');
+      const gridColor = isLight ? '#e2e8f0' : '#262c3a';
+      const tickColor = isLight ? '#475569' : '#9ca3af';
+      const labelColor = isLight ? '#0f172a' : '#e5e7eb';
+
+      // 6-Month Bar Chart
+      const months = [];
+      const now = new Date();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        months.push({ y: d.getFullYear(), m: d.getMonth(), label: d.toLocaleDateString('en-US', { month: 'short' }), total: 0 });
+      }
+      state.payments.forEach(p => {
+        const d = new Date(p.createdAt || 0);
+        const slot = months.find(x => x.y === d.getFullYear() && x.m === d.getMonth());
+        if (slot) slot.total += Number(p.amount || 0);
+      });
+
+      const barCtx = document.getElementById('rev-bar-chart');
+      if (revBarChart) revBarChart.destroy();
+      revBarChart = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: months.map(x => x.label),
+          datasets: [{ data: months.map(x => x.total), backgroundColor: '#f5b942', borderRadius: 6, barThickness: 24 }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { color: labelColor, font: { size: 10 } } }
+          }
+        }
+      });
+
+      // Doughnut by Fee Type
+      const byType = {};
+      state.payments.forEach(p => {
+        const k = p.feeType || 'Other';
+        byType[k] = (byType[k] || 0) + Number(p.amount || 0);
+      });
+      const labels = Object.keys(byType);
+      const vals = Object.values(byType);
+
+      const pieCtx = document.getElementById('rev-pie-chart');
+      if (revPieChart) revPieChart.destroy();
+      revPieChart = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['No Payments'],
+          datasets: [{
+            data: vals.length ? vals : [1],
+            backgroundColor: vals.length ? ['#10b981', '#f5b942', '#3b82f6', '#8b5cf6', '#f59e0b'] : [gridColor],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { color: labelColor, font: { size: 10 }, boxWidth: 10 } } }
+        }
+      });
+    }
+
+    window.openManualPaymentModal = () => {
+      const sel = document.getElementById('pay-shop-select');
+      sel.innerHTML = state.shops.length
+        ? state.shops.map(s => `<option value="${s.id}">${s.shopName} (${s.id})</option>`).join('')
+        : `<option value="GENERAL">General / Other</option>`;
+      document.getElementById('pay-amount').value = '';
+      document.getElementById('pay-note').value = '';
+      openModal('modal-payment');
+    };
+
+    window.saveManualPayment = async () => {
+      const shopId = document.getElementById('pay-shop-select').value;
+      const shop = state.shops.find(s => s.id === shopId);
+      const feeType = document.getElementById('pay-type').value;
+      const amount = Number(document.getElementById('pay-amount').value || 0);
+      const note = document.getElementById('pay-note').value.trim();
+      if (amount <= 0) { showToast('Enter a valid amount', 'error'); return; }
+      await recordPaymentEntry(shopId, shop ? shop.shopName : 'General', feeType, amount, note, shop?.salesAgent || '', Number(shop?.commissionPct || 0));
+      closeModal('modal-payment');
+      showToast('Payment logged!');
+    };
+
+    window.deletePayment = async (id) => {
+      if (!confirm('Delete this payment entry from Revenue Ledger?')) return;
+      await db.collection('aurex_payments').doc(id).delete();
+      showToast('Payment entry deleted');
+    };
+
+    window.exportRevenueCSV = () => {
+      const rows = [
+        ['DATE', 'SHOP ID', 'SHOP NAME', 'TYPE', 'AMOUNT (Rs.)', 'AGENT', 'COMMISSION (Rs.)', 'COMM PAID', 'NOTE'],
+        ...state.payments.map(p => [
+          fmtDateTime(p.createdAt), p.shopId, `"${(p.shopName || '').replace(/"/g, '""')}"`,
+          p.feeType, Number(p.amount || 0).toFixed(2),
+          `"${(p.salesAgent || '').replace(/"/g, '""')}"`,
+          Number(p.commissionAmount || 0).toFixed(2),
+          p.commissionPaid ? 'YES' : 'NO',
+          `"${(p.note || '').replace(/"/g, '""')}"`
+        ])
+      ];
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Aurex_SaaS_Revenue_${toInputDate(Date.now())}.csv`;
+      a.click();
+      showToast('Revenue CSV exported!');
+    };
+
+    // ==================== TAB 3: CLIENT RENEWAL REQUESTS ====================
+    window.renderRenewalRequests = () => {
+      const pending = state.renewalRequests.filter(r => r.status === 'pending');
+      const badge = document.getElementById('nav-req-badge');
+      badge.textContent = pending.length;
+      badge.classList.toggle('hidden', pending.length === 0);
+      document.getElementById('req-pending-pill').textContent = `${pending.length} Pending`;
+
+      const listEl = document.getElementById('renewal-requests-list');
+      if (state.renewalRequests.length === 0) {
+        listEl.innerHTML = `<div class="bg-card border border-borderDark rounded-2xl p-10 text-center text-xs text-gray-500">No renewal requests submitted by client shops yet.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.renewalRequests.map(r => {
+        const isPending = r.status === 'pending';
+        return `
+          <div class="bg-card border ${isPending ? 'border-amberAcc/40' : 'border-borderDark opacity-75'} rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-gold/15 text-goldBright">${r.shopId}</span>
+                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isPending ? 'bg-amberAcc/20 text-amberAcc' : 'bg-emeraldAcc/15 text-emeraldAcc'}">${(r.status || 'pending').toUpperCase()}</span>
+                </div>
+                <h4 class="text-sm font-extrabold text-white mt-1">${r.shopName || r.shopId}</h4>
+                <p class="text-[11px] text-gray-300 mt-0.5">Ref / Slip: <b class="text-goldBright">${r.reference || '-'}</b></p>
+                <p class="text-[10px] text-gray-400">${fmtDateTime(r.createdAt)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-black text-emeraldAcc">${fmtShortRs(r.amount || 0)}</p>
+              </div>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-borderDark">
+              ${isPending ? `
+                <button onclick="openRenewModal('${r.shopId}', '${r.id}', ${Number(r.amount || 0)}, 'Ref: ${(r.reference || '').replace(/'/g, '')}')" class="flex-1 py-2 rounded-xl bg-emeraldAcc text-obsidian font-extrabold text-xs active:scale-95 transition">
+                  <i class="fa-solid fa-check-double mr-1"></i> Verify &amp; Renew Shop
+                </button>` : ''}
+              <button onclick="deleteRenewalRequest('${r.id}')" class="px-3.5 py-2 rounded-xl bg-crimsonAcc/15 text-crimsonAcc font-bold text-xs">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.deleteRenewalRequest = async (reqId) => {
+      await db.collection('aurex_renewal_requests').doc(reqId).delete();
+      showToast('Request removed');
+    };
+
+    // ==================== TAB 4: BROADCASTS & TARGETED ALERTS ====================
+    function populateBroadcastForm() {
+      const bc = state.sys.broadcast || {};
+      document.getElementById('bc-enabled').checked = Boolean(bc.enabled);
+      document.getElementById('bc-title').value = bc.title || '';
+      document.getElementById('bc-style').value = bc.style || 'gold';
+      document.getElementById('bc-message').value = bc.message || '';
+    }
+
+    window.saveGlobalBroadcast = async () => {
+      const broadcast = {
+        enabled: document.getElementById('bc-enabled').checked,
+        title: document.getElementById('bc-title').value.trim(),
+        style: document.getElementById('bc-style').value,
+        message: document.getElementById('bc-message').value.trim(),
+        updatedAt: Date.now()
+      };
+      if (broadcast.enabled && !broadcast.title && !broadcast.message) {
+        showToast('Enter a broadcast title or message first!', 'error');
+        return;
+      }
+      await db.collection('aurex_system').doc('config').set({ broadcast }, { merge: true });
+      showToast(broadcast.enabled ? 'Global broadcast is now LIVE on all client POS!' : 'Global broadcast turned OFF');
+    };
+
+    function populateTargetShopSelect() {
+      const sel = document.getElementById('tbc-shop');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = state.shops.length
+        ? state.shops.map(s => `<option value="${s.id}">${s.shopName} (${s.id})</option>`).join('')
+        : `<option value="">No shops yet</option>`;
+      if (cur && state.shops.some(s => s.id === cur)) sel.value = cur;
+      loadTargetShopNotice();
+    }
+
+    window.loadTargetShopNotice = () => {
+      const id = document.getElementById('tbc-shop')?.value;
+      const s = state.shops.find(x => x.id === id);
+      document.getElementById('tbc-msg').value = s?.customNotice || '';
+    };
+
+    window.saveTargetedShopNotice = async (clear = false) => {
+      const shopId = document.getElementById('tbc-shop').value;
+      if (!shopId) { showToast('Select a shop first', 'error'); return; }
+      const msg = clear ? '' : document.getElementById('tbc-msg').value.trim();
+      await db.collection('aurex_vault').doc(shopId).update({
+        customNotice: msg,
+        customNoticeAt: Date.now()
+      });
+      if (clear) document.getElementById('tbc-msg').value = '';
+      showToast(clear ? `Cleared banner for ${shopId}` : `Targeted alert sent to ${shopId}!`);
+    };
+
+    // ==================== TAB 5: BANK & SYSTEM SETTINGS ====================
+    function populateSettingsForm() {
+      document.getElementById('sys-wa').value = state.sys.adminWhatsapp || '';
+      document.getElementById('sys-url').value = state.sys.appUrl || '';
+      document.getElementById('sys-bank-name').value = state.sys.bankName || '';
+      document.getElementById('sys-bank-branch').value = state.sys.bankBranch || '';
+      document.getElementById('sys-acc-name').value = state.sys.accountName || '';
+      document.getElementById('sys-acc-num').value = state.sys.accountNumber || '';
+      document.getElementById('sys-bank-alt').value = state.sys.bankAlt || '';
+      document.getElementById('sys-notice').value = state.sys.renewalNotice || '';
+      document.getElementById('sys-price-starter').value = state.sys.priceStarter ?? 1500;
+      document.getElementById('sys-price-pro').value = state.sys.pricePro ?? 2500;
+      document.getElementById('sys-price-annual').value = state.sys.priceAnnual ?? 20000;
+    }
+
+    window.saveSystemSettings = async () => {
+      const payload = {
+        adminWhatsapp: document.getElementById('sys-wa').value.trim(),
+        appUrl: document.getElementById('sys-url').value.trim(),
+        bankName: document.getElementById('sys-bank-name').value.trim(),
+        bankBranch: document.getElementById('sys-bank-branch').value.trim(),
+        accountName: document.getElementById('sys-acc-name').value.trim(),
+        accountNumber: document.getElementById('sys-acc-num').value.trim(),
+        bankAlt: document.getElementById('sys-bank-alt').value.trim(),
+        renewalNotice: document.getElementById('sys-notice').value.trim(),
+        priceStarter: Math.max(0, Number(document.getElementById('sys-price-starter').value || 1500)),
+        pricePro: Math.max(0, Number(document.getElementById('sys-price-pro').value || 2500)),
+        priceAnnual: Math.max(0, Number(document.getElementById('sys-price-annual').value || 20000)),
+        updatedAt: Date.now()
+      };
+      await db.collection('aurex_system').doc('config').set(payload, { merge: true });
+      showToast('Bank Details & System Settings synced LIVE to all shops!');
+    };
+
+    window.exportMasterSaaSBackup = () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: Date.now(), ...state }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Aurex_Master_SaaS_Backup_${toInputDate(Date.now())}.json`;
+      a.click();
+      showToast('Master SaaS Backup exported!');
+    };
+
+    window.openRulesModal = () => {
+      document.getElementById('firestore-rules-code').textContent = PRODUCTION_FIRESTORE_RULES;
+      openModal('modal-rules');
+    };
+
+    window.copySecurityRules = async () => {
+      await navigator.clipboard.writeText(PRODUCTION_FIRESTORE_RULES);
+      showToast('Firestore Rules v2 copied!');
+    };
+  </script>
+</body>
+</html>
