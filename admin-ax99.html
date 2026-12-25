@@ -222,12 +222,17 @@
               class="w-full bg-card border border-borderDark rounded-xl pl-9 pr-4 py-2.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-gold" />
           </div>
 
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
-            <button onclick="setShopFilter('all')" id="sf-all" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold text-obsidian shrink-0">All Shops</button>
-            <button onclick="setShopFilter('active')" id="sf-active" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Active</button>
-            <button onclick="setShopFilter('trial')" id="sf-trial" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Trial</button>
-            <button onclick="setShopFilter('expiring')" id="sf-expiring" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expiring (≤5d)</button>
-            <button onclick="setShopFilter('locked')" id="sf-locked" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expired / Locked</button>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="setShopFilter('all')" id="sf-all" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gold text-obsidian shrink-0">All Shops</button>
+              <button onclick="setShopFilter('active')" id="sf-active" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Active</button>
+              <button onclick="setShopFilter('trial')" id="sf-trial" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Trial</button>
+              <button onclick="setShopFilter('expiring')" id="sf-expiring" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expiring (≤5d)</button>
+              <button onclick="setShopFilter('locked')" id="sf-locked" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-card border border-borderDark text-gray-300 shrink-0">Expired / Locked</button>
+            </div>
+            <button onclick="openLakmalBridgeModal()" class="px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-300 hover:border-gold font-extrabold text-[11px] flex items-center gap-1.5 shrink-0 active:scale-95 transition">
+              <i class="fa-solid fa-link text-gold"></i> Link Lakmal Bookshop / Legacy DB
+            </button>
           </div>
         </div>
 
@@ -471,6 +476,93 @@
           </div>
         </div>
 
+        <!-- Gemini AI Cloud Engine Settings (Synced Live to All Client POS Apps!) -->
+        <div class="bg-gradient-to-br from-card to-[#1a1524] border border-purple-400/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-goldBright flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles text-purple-300"></i> Gemini AI Cloud Configuration (v4.0)
+              </h3>
+              <p class="text-[11px] text-gray-400 mt-0.5">
+                Deploy <b class="font-mono text-gray-200">aurex-cloud-worker.js</b> once with your <b class="font-mono text-goldBright">GEMINI_API_KEY</b> secret (supports new <b>AQ.</b> &amp; <b>AIza</b> keys) and paste the Worker URL here.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <label class="flex items-center justify-between bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 cursor-pointer">
+              <div>
+                <p class="text-xs font-bold text-white">Global Master AI Switch</p>
+                <p class="text-[10px] text-gray-400">Turn OFF to hide Aurex AI across all client shops instantly</p>
+              </div>
+              <input id="sys-ai-global" type="checkbox" checked class="accent-gold w-5 h-5" />
+            </label>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="sm:col-span-2">
+                <label class="text-[11px] text-gray-400 block mb-1">Cloudflare Gemini Proxy Worker URL</label>
+                <input id="sys-ai-worker" type="url" placeholder="https://aurex-pos.charukasithum999.workers.dev/api/ai" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs font-mono text-goldBright focus:outline-none focus:border-gold" />
+              </div>
+              <div>
+                <label class="text-[11px] text-gray-400 block mb-1">Gemini Model</label>
+                <select id="sys-ai-model" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-gold">
+                  <option value="gemini-flash-latest">gemini-flash-latest (Auto Recommended)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="saveSystemSettings()" class="py-2.5 rounded-xl bg-purple-500/25 border border-purple-400/50 text-white font-extrabold text-xs active:scale-95 transition">
+                <i class="fa-solid fa-cloud-arrow-up text-gold mr-1.5"></i> Save &amp; Sync AI Config
+              </button>
+              <button type="button" id="btn-test-admin-ai" onclick="testCloudGeminiWorker()" class="py-2.5 rounded-xl bg-emeraldAcc/20 border border-emeraldAcc/50 text-emeraldAcc font-extrabold text-xs active:scale-95 transition">
+                <i class="fa-solid fa-plug-circle-check mr-1.5"></i> Test Gemini AI Cloud
+              </button>
+            </div>
+            <p id="admin-ai-test-result" class="hidden text-[11px] font-mono bg-obsidian border border-borderDark rounded-xl px-3 py-2"></p>
+          </div>
+        </div>
+
+        <!-- Cloudinary Media & Product Photo Storage (Synced Live to All Shops!) -->
+        <div class="bg-gradient-to-br from-card to-[#0e1b24] border border-sky-400/40 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-sky-300 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up text-sky-400"></i> Cloudinary Product Photo Engine (v5.6)
+            </h3>
+            <p class="text-[11px] text-gray-400 mt-0.5">
+              Enables 1-Tap Camera/Gallery Photo Upload in <b>POS Stock</b> &amp; <b>Webpage Builder</b> across all shops (Free 25GB plan).
+            </p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Cloudinary Cloud Name *</label>
+              <input id="sys-cld-name" type="text" placeholder="e.g. dxyz123abc" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs font-mono text-goldBright focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Unsigned Upload Preset *</label>
+              <input id="sys-cld-preset" type="text" placeholder="e.g. aurex_pos_unsigned" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-gold" />
+            </div>
+            <div>
+              <label class="text-[11px] text-gray-400 block mb-1">Root Folder</label>
+              <input id="sys-cld-folder" type="text" value="aurex_pos" placeholder="aurex_pos" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 text-xs font-mono text-gray-200 focus:outline-none focus:border-gold" />
+            </div>
+          </div>
+          <div class="bg-obsidian border border-borderDark rounded-xl p-2.5 text-[10.5px] text-gray-400 leading-relaxed">
+            <b class="text-sky-300">Quick Setup (30 sec):</b> Cloudinary Dashboard → <b>Settings → Upload → Upload presets → Add upload preset</b> → Set Signing Mode to <b class="text-white">Unsigned</b> → Save &amp; paste Preset Name + Cloud Name above.
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="saveSystemSettings()" class="py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold text-xs active:scale-95 transition">
+              <i class="fa-solid fa-floppy-disk text-gold mr-1.5"></i> Save &amp; Sync Cloudinary to All Shops
+            </button>
+            <button type="button" id="btn-test-cld" onclick="testCloudinaryConfig()" class="py-2.5 rounded-xl bg-emeraldAcc/20 border border-emeraldAcc/50 text-emeraldAcc font-extrabold text-xs active:scale-95 transition">
+              <i class="fa-solid fa-image mr-1.5"></i> Test Cloudinary Upload
+            </button>
+          </div>
+          <p id="admin-cld-test-result" class="hidden text-[11px] font-mono bg-obsidian border border-borderDark rounded-xl px-3 py-2"></p>
+        </div>
+
         <!-- Security Rules & Master Backup -->
         <div class="bg-card border border-borderDark rounded-2xl p-4 space-y-3">
           <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
@@ -489,7 +581,7 @@
           </div>
         </div>
 
-        <p class="text-center text-[11px] font-bold text-gold/80">Aurex Enterprise SaaS Control Center v2.0 • Built for Charuka</p>
+        <p class="text-center text-[11px] font-bold text-gold/80">Aurex Enterprise SaaS Control Center v4.0 AI • Built for Charuka</p>
       </section>
     </main>
 
@@ -863,6 +955,210 @@
     <span id="toast-msg">Done!</span>
   </div>
 
+  <!-- ==================== 9. REMOTE SHOP FEATURE TOGGLES MODAL (v4.0) ==================== -->
+  <div id="modal-shop-features" class="fixed inset-0 z-[55] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-gold/40 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-sliders text-gold"></i> Remote Feature Control</h3>
+          <p id="feat-shop-sub" class="text-[11px] text-goldBright font-mono mt-0.5">-</p>
+        </div>
+        <button onclick="closeModal('modal-shop-features')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="applyFeaturePreset('pro')" class="py-1.5 px-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-bold text-[10.5px]">✨ All ON (Pro)</button>
+          <button type="button" onclick="applyFeaturePreset('standard')" class="py-1.5 px-2 rounded-xl bg-obsidian border border-borderDark text-gray-200 font-bold text-[10.5px]">Standard (No AI)</button>
+          <button type="button" onclick="applyFeaturePreset('basic')" class="py-1.5 px-2 rounded-xl bg-obsidian border border-borderDark text-gray-400 font-bold text-[10.5px]">Basic POS Only</button>
+        </div>
+        <div id="feat-toggles-list" class="space-y-2"></div>
+        <p class="text-[10px] text-gray-400 bg-obsidian border border-borderDark rounded-xl p-2.5">
+          <i class="fa-solid fa-bolt text-gold mr-1"></i> Changes push <b>LIVE in real time</b> to every phone signed into this shop without losing any data.
+        </p>
+      </div>
+      <div class="p-4 border-t border-borderDark">
+        <button onclick="saveShopFeatures()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-xs shadow-lg active:scale-95 transition">
+          <i class="fa-solid fa-floppy-disk mr-1"></i> Save &amp; Push Live Feature Flags
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. LAKMAL BOOKSHOP / LEGACY WORKSPACE BRIDGE MODAL ==================== -->
+  <div id="modal-lakmal-bridge" class="fixed inset-0 z-[55] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-purple-400/40 rounded-t-3xl sm:rounded-3xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-white flex items-center gap-2"><i class="fa-solid fa-link text-gold"></i> Link Lakmal Bookshop / Legacy Workspace</h3>
+        <button onclick="closeModal('modal-lakmal-bridge')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="bg-emeraldAcc/10 border border-emeraldAcc/30 rounded-xl p-2.5 text-[11px] text-emeraldAcc leading-relaxed">
+          <b>100% Non-Destructive:</b> Registers Lakmal Bookshop in your Admin Panel WITHOUT modifying or erasing a single bill, product, or customer in <b class="font-mono">lakmal_booshop_main</b>!
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Admin Shop ID *</label>
+            <input id="lkm-shop-id" type="text" value="LAKMAL-MAIN" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono font-bold text-goldBright uppercase" />
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Workspace Doc ID *</label>
+            <input id="lkm-ws-id" type="text" value="lakmal_booshop_main" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono font-bold text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Shop Name *</label>
+            <input id="lkm-name" type="text" value="Lakmal Bookshop" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Owner WhatsApp</label>
+            <input id="lkm-phone" type="tel" placeholder="07XXXXXXXX" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Plan</label>
+            <select id="lkm-plan" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+              <option value="Lifetime" selected>Lifetime (No Expiry)</option>
+              <option value="Pro">Pro (Monthly)</option>
+              <option value="Annual">Annual</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Shop Access PIN</label>
+            <input id="lkm-pin" type="text" value="1991" class="w-full bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-xs font-mono font-bold text-goldBright" />
+          </div>
+        </div>
+
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+          <label class="text-[10.5px] font-bold text-goldBright block">Where is Lakmal Bookshop's Firestore database hosted?</label>
+          <select id="lkm-db-mode" onchange="toggleLakmalExtConfig()" class="w-full bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-white">
+            <option value="same">Same Firebase Project (aurex-pos → workspaces/lakmal_booshop_main)</option>
+            <option value="external">Separate Legacy Firebase Project (Paste Firebase Config JSON)</option>
+          </select>
+          <div id="lkm-ext-wrap" class="hidden space-y-2 pt-1">
+            <textarea id="lkm-ext-json" rows="4" placeholder='{"apiKey":"AIza...","authDomain":"...firebaseapp.com","projectId":"..."}' class="w-full bg-card border border-borderDark rounded-xl p-2.5 text-[11px] font-mono text-gray-200"></textarea>
+            <label class="flex items-center gap-2 text-[10.5px] text-gray-300 cursor-pointer">
+              <input id="lkm-legacy-root" type="checkbox" class="accent-gold" />
+              <span>Collections are at root (not inside <code>workspaces/lakmal_booshop_main</code>)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="p-4 border-t border-borderDark">
+        <button onclick="saveLakmalBridge()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-xs shadow-lg active:scale-95 transition">
+          <i class="fa-solid fa-link mr-1"></i> Link Shop to Super Admin Panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. REMOTE SHOP SERVICE DESK (LIVE BILL EDIT / VOID / DELETE) ==================== -->
+  <div id="modal-service-desk" class="fixed inset-0 z-[56] hidden bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-gold/40 rounded-t-3xl sm:rounded-3xl w-full max-w-2xl h-[92vh] sm:h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 border-b border-borderDark flex items-center justify-between gap-2 bg-obsidian/80">
+        <div class="min-w-0">
+          <h3 id="sd-title" class="text-sm font-extrabold text-white flex items-center gap-2 truncate">
+            <i class="fa-solid fa-headset text-gold"></i> Remote Shop Service Desk
+          </h3>
+          <p id="sd-subtitle" class="text-[10.5px] text-goldBright font-mono truncate">Loading workspace...</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="reloadServiceDesk()" title="Refresh" class="w-8 h-8 rounded-full bg-card border border-borderDark text-gold flex items-center justify-center text-xs"><i class="fa-solid fa-rotate"></i></button>
+          <button onclick="closeModal('modal-service-desk')" class="w-8 h-8 rounded-full bg-card text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+      </div>
+
+      <!-- Sub-tabs & Search -->
+      <div class="p-3 border-b border-borderDark bg-obsidian space-y-2">
+        <div class="flex items-center gap-2">
+          <button id="sdtab-bills" onclick="setServiceDeskTab('bills')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-gold text-obsidian">POS Bills (<span id="sd-cnt-bills">0</span>)</button>
+          <button id="sdtab-invoices" onclick="setServiceDeskTab('invoices')" class="flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-card border border-borderDark text-gray-300">Invoices (<span id="sd-cnt-inv">0</span>)</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="sd-search" type="text" placeholder="Search Bill #, Customer, Ref..." oninput="renderServiceDeskList()" class="flex-1 bg-card border border-borderDark rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gold" />
+          <select id="sd-status-filter" onchange="renderServiceDeskList()" class="bg-card border border-borderDark rounded-xl px-2.5 py-2 text-xs font-bold text-goldBright">
+            <option value="all">All</option>
+            <option value="Paid">Paid</option>
+            <option value="Partial">Partial</option>
+            <option value="Unpaid">Unpaid</option>
+            <option value="Voided">Voided</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="sd-body" class="flex-1 overflow-y-auto p-3 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. ADMIN REMOTE BILL CORRECTION MODAL ==================== -->
+  <div id="modal-admin-bill-edit" class="fixed inset-0 z-[60] hidden bg-black/90 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-card border-t sm:border border-gold/50 rounded-t-3xl sm:rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-borderDark flex items-center justify-between">
+        <h3 id="abe-title" class="text-sm font-extrabold text-goldBright"><i class="fa-solid fa-pen-to-square mr-1"></i> Remote Bill Correction</h3>
+        <button onclick="closeModal('modal-admin-bill-edit')" class="w-8 h-8 rounded-full bg-obsidian text-gray-400 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Customer</label>
+            <select id="abe-customer" onchange="recalcAdminBillEdit()" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white"></select>
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">Custom Ref</label>
+            <input id="abe-ref" type="text" class="w-full bg-obsidian border border-borderDark rounded-xl px-2.5 py-2 text-xs text-white" />
+          </div>
+        </div>
+
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase text-gold">Bill Items</span>
+            <div class="flex gap-1">
+              <select id="abe-add-prod" class="bg-card border border-borderDark rounded-lg px-2 py-1 text-[10.5px] text-white max-w-[170px]"></select>
+              <button type="button" onclick="adminBillEditAddItem()" class="px-2 py-1 rounded-lg bg-gold/20 text-goldBright font-bold text-[10.5px]">+ Add</button>
+            </div>
+          </div>
+          <div id="abe-items" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-obsidian border border-borderDark rounded-2xl p-3 space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Discount (Rs.)</label>
+              <input id="abe-discount" type="number" min="0" step="1" oninput="recalcAdminBillEdit()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs text-white" />
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Payment Mode</label>
+              <select id="abe-paymode" onchange="onAdminBillPayModeChange()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs font-bold text-goldBright">
+                <option value="Cash">Full Cash</option>
+                <option value="Partial">Partial Pay</option>
+                <option value="Credit">Full Credit</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] text-gray-400 block mb-1">Paid Amount</label>
+              <input id="abe-paid" type="number" min="0" step="1" oninput="recalcAdminBillEdit()" class="w-full bg-card border border-borderDark rounded-lg px-2 py-1.5 text-xs font-bold text-emeraldAcc" />
+            </div>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-borderDark font-extrabold text-sm">
+            <span class="text-goldBright">NEW TOTAL: <span id="abe-total">Rs. 0.00</span></span>
+            <span class="text-crimsonAcc">DUE: <span id="abe-due">Rs. 0.00</span></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[10px] text-gray-400 block mb-1">Admin Support Reason (Logged in Shop Audit Trail) *</label>
+          <input id="abe-reason" type="text" placeholder="e.g. Client requested qty correction via WhatsApp support" class="w-full bg-obsidian border border-gold/40 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+      </div>
+      <div class="p-3.5 border-t border-borderDark flex gap-2">
+        <button id="btn-abe-save" onclick="commitAdminBillCorrection()" class="flex-1 py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-xs shadow-lg active:scale-95 transition">
+          <i class="fa-solid fa-check-double mr-1"></i> Save Correction &amp; Reconcile Stock/Accounts
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Aurex Dedicated Firebase Project (aurex-pos)
     const AUREX_FIREBASE_CONFIG = {
@@ -914,12 +1210,15 @@ service cloud.firestore {
       allow read, update, delete: if isSuperAdmin();
     }
 
-    // 5. Client Shop Workspaces (Active/Trial Shops + Super Admin)
+    // 5. Client Shop Workspaces (Active/Trial Shops + Legacy Lakmal Bookshop + Super Admin)
     match /workspaces/{shopId}/{document=**} {
       allow read, write: if isSuperAdmin() || (
-        isSignedIn() &&
-        exists(/databases/$(database)/documents/aurex_vault/$(shopId)) &&
-        get(/databases/$(database)/documents/aurex_vault/$(shopId)).data.status in ['active', 'trial']
+        isSignedIn() && (
+          shopId == 'lakmal_booshop_main' || (
+            exists(/databases/$(database)/documents/aurex_vault/$(shopId)) &&
+            get(/databases/$(database)/documents/aurex_vault/$(shopId)).data.status in ['active', 'trial']
+          )
+        )
       );
     }
   }
@@ -1000,6 +1299,11 @@ service cloud.firestore {
         priceStarter: 1500,
         pricePro: 2500,
         priceAnnual: 20000,
+        aiWorkerUrl: 'https://aurex-pos.charukasithum999.workers.dev/api/ai',
+        storeWorkerUrl: 'https://aurex-pos.charukasithum999.workers.dev',
+        cloudinaryCloudName: '',
+        cloudinaryUploadPreset: '',
+        cloudinaryFolder: 'aurex_pos',
         broadcast: {
           enabled: false,
           title: '',
@@ -1171,7 +1475,9 @@ service cloud.firestore {
       // 4. Global Bank, Pricing & Broadcast Config
       unsubs.push(db.collection('aurex_system').doc('config').onSnapshot(doc => {
         if (doc.exists) {
-          state.sys = { ...state.sys, ...doc.data() };
+          const d = doc.data() || {};
+          const cleanU = (u, fb) => { const s = String(u || '').trim(); return (!s || s.includes('yourname') || s.includes('storeyournameworkersdev')) ? fb : s; };
+          state.sys = { ...state.sys, ...d, aiWorkerUrl: cleanU(d.aiWorkerUrl, 'https://aurex-pos.charukasithum999.workers.dev/api/ai'), storeWorkerUrl: cleanU(d.storeWorkerUrl, 'https://aurex-pos.charukasithum999.workers.dev') };
           populateSettingsForm();
           populateBroadcastForm();
         }
@@ -1290,6 +1596,8 @@ service cloud.firestore {
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded bg-gold/15 text-goldBright">${s.id}</span>
                     <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeStyle}">${badgeLabel}</span>
+                    ${s.features?.ai === false ? '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-gray-700/60 text-gray-400">AI OFF</span>' : '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">✨ AI</span>'}
+                    ${s.workspaceId ? `<span class="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300"><i class="fa-solid fa-link mr-0.5"></i>${s.workspaceId}</span>` : ''}
                     ${s.salesAgent ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amberAcc/15 text-amberAcc"><i class="fa-solid fa-handshake mr-0.5"></i> ${s.salesAgent} (${s.commissionPct || 0}%)</span>` : ''}
                   </div>
                   <h3 class="text-base font-extrabold text-white mt-1.5 truncate">${s.shopName || s.id}</h3>
@@ -1338,6 +1646,14 @@ service cloud.firestore {
               </button>
               <button onclick="downloadFullShopBackup('${s.id}')" class="py-1.5 px-1 rounded-xl bg-obsidian border border-borderDark text-emeraldAcc text-[10px] font-bold flex items-center justify-center gap-1">
                 <i class="fa-solid fa-cloud-arrow-down"></i> Backup
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 pt-1">
+              <button onclick="openFeaturesModal('${s.id}')" class="py-2 px-2 rounded-xl bg-purple-500/15 border border-purple-400/40 text-purple-300 font-extrabold text-[10.5px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-sliders"></i> Features ON/OFF
+              </button>
+              <button onclick="openServiceDeskModal('${s.id}')" class="py-2 px-2 rounded-xl bg-gold/15 border border-gold/40 text-goldBright font-extrabold text-[10.5px] flex items-center justify-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-headset"></i> Service / Edit Bills
               </button>
             </div>
           </div>
@@ -1785,10 +2101,11 @@ service cloud.firestore {
 
       try {
         const pinHash = tempPin ? await sha256Hex(tempPin) : null;
-        await db.collection('workspaces').doc(shopId).collection('shopSettings').doc('manager_security').set({
+        const ws = await getShopWorkspaceRef(shopId);
+        await ws.collection('shopSettings').doc('manager_security').set({
           pinHash, password: null, updatedAt: Date.now()
         }, { merge: true });
-        await db.collection('workspaces').doc(shopId).collection('managerLogs').add({
+        await ws.collection('managerLogs').add({
           action: 'ADMIN_MANAGER_PIN_RESET',
           targetRef: 'Manager Security',
           details: tempPin ? 'Super Admin set temporary Manager PIN' : 'Super Admin cleared Manager PIN for fresh setup',
@@ -1808,13 +2125,14 @@ service cloud.firestore {
       document.getElementById('stats-grid-body').innerHTML = `<div class="col-span-2 text-center py-6 text-xs text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading live workspace data...</div>`;
       openModal('modal-stats');
       try {
-        const ws = db.collection('workspaces').doc(shopId);
-        const [p, c, b, l, m] = await Promise.all([
+        const ws = await getShopWorkspaceRef(shopId);
+        const [p, c, b, l, m, inv] = await Promise.all([
           ws.collection('products').get(),
           ws.collection('customers').get(),
           ws.collection('bills').get(),
           ws.collection('bizLoans').get(),
-          ws.collection('managerLogs').get()
+          ws.collection('managerLogs').get(),
+          ws.collection('invoices').get().catch(() => ({ size: 0 }))
         ]);
         const salesVol = b.docs.reduce((sum, d) => {
           const dt = d.data();
@@ -1825,7 +2143,7 @@ service cloud.firestore {
           <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Customers</p><p class="text-lg font-black text-white">${c.size}</p></div>
           <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Bills Issued</p><p class="text-lg font-black text-goldBright">${b.size}</p></div>
           <div class="bg-obsidian border border-borderDark rounded-xl p-3 text-center"><p class="text-[10px] text-gray-400">Biz Loans</p><p class="text-lg font-black text-white">${l.size}</p></div>
-          <div class="bg-obsidian border border-gold/30 rounded-xl p-3 text-center col-span-2"><p class="text-[10px] text-gold">Total Shop Sales Volume</p><p class="text-lg font-black text-emeraldAcc">${fmtRs(salesVol)}</p><p class="text-[10px] text-gray-400 mt-0.5">Manager Audit Logs: ${m.size}</p></div>
+          <div class="bg-obsidian border border-gold/30 rounded-xl p-3 text-center col-span-2"><p class="text-[10px] text-gold">Total Shop Sales Volume</p><p class="text-lg font-black text-emeraldAcc">${fmtRs(salesVol)}</p><p class="text-[10px] text-gray-400 mt-0.5">Invoices/Quotes: ${inv.size} • Manager Audit Logs: ${m.size}</p></div>
         `;
       } catch (err) {
         document.getElementById('stats-grid-body').innerHTML = `<p class="col-span-2 text-xs text-crimsonAcc text-center py-4">${err.message}</p>`;
@@ -1836,8 +2154,8 @@ service cloud.firestore {
       const s = state.shops.find(x => x.id === shopId);
       showToast(`Fetching full backup for ${shopId}...`);
       try {
-        const ws = db.collection('workspaces').doc(shopId);
-        const [cfgDoc, mgrDoc, prods, custs, bills, txs, loans, logs] = await Promise.all([
+        const ws = await getShopWorkspaceRef(shopId);
+        const [cfgDoc, mgrDoc, prods, custs, bills, txs, loans, logs, invs] = await Promise.all([
           ws.collection('shopSettings').doc('config').get(),
           ws.collection('shopSettings').doc('manager_security').get(),
           ws.collection('products').get(),
@@ -1845,7 +2163,8 @@ service cloud.firestore {
           ws.collection('bills').get(),
           ws.collection('transactions').get(),
           ws.collection('bizLoans').get(),
-          ws.collection('managerLogs').get()
+          ws.collection('managerLogs').get(),
+          ws.collection('invoices').get().catch(() => ({ docs: [] }))
         ]);
         const backup = {
           exportedAt: Date.now(),
@@ -1859,6 +2178,7 @@ service cloud.firestore {
           bills: bills.docs.map(d => ({ id: d.id, ...d.data() })),
           transactions: txs.docs.map(d => ({ id: d.id, ...d.data() })),
           bizLoans: loans.docs.map(d => ({ id: d.id, ...d.data() })),
+          invoices: invs.docs.map(d => ({ id: d.id, ...d.data() })),
           managerLogs: logs.docs.map(d => ({ id: d.id, ...d.data() }))
         };
         const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
@@ -2204,6 +2524,12 @@ service cloud.firestore {
       document.getElementById('sys-price-starter').value = state.sys.priceStarter ?? 1500;
       document.getElementById('sys-price-pro').value = state.sys.pricePro ?? 2500;
       document.getElementById('sys-price-annual').value = state.sys.priceAnnual ?? 20000;
+      if (document.getElementById('sys-ai-worker')) document.getElementById('sys-ai-worker').value = state.sys.aiWorkerUrl || 'https://aurex-pos.charukasithum999.workers.dev/api/ai';
+      if (document.getElementById('sys-ai-model')) document.getElementById('sys-ai-model').value = state.sys.aiModel || 'gemini-flash-latest';
+      if (document.getElementById('sys-ai-global')) document.getElementById('sys-ai-global').checked = state.sys.aiGlobalEnabled !== false;
+      if (document.getElementById('sys-cld-name')) document.getElementById('sys-cld-name').value = state.sys.cloudinaryCloudName || '';
+      if (document.getElementById('sys-cld-preset')) document.getElementById('sys-cld-preset').value = state.sys.cloudinaryUploadPreset || '';
+      if (document.getElementById('sys-cld-folder')) document.getElementById('sys-cld-folder').value = state.sys.cloudinaryFolder || 'aurex_pos';
     }
 
     window.saveSystemSettings = async () => {
@@ -2219,10 +2545,78 @@ service cloud.firestore {
         priceStarter: Math.max(0, Number(document.getElementById('sys-price-starter').value || 1500)),
         pricePro: Math.max(0, Number(document.getElementById('sys-price-pro').value || 2500)),
         priceAnnual: Math.max(0, Number(document.getElementById('sys-price-annual').value || 20000)),
+        aiWorkerUrl: (document.getElementById('sys-ai-worker')?.value || '').trim(),
+        aiModel: document.getElementById('sys-ai-model')?.value || 'gemini-flash-latest',
+        aiGlobalEnabled: document.getElementById('sys-ai-global') ? document.getElementById('sys-ai-global').checked : true,
+        cloudinaryCloudName: (document.getElementById('sys-cld-name')?.value || '').trim(),
+        cloudinaryUploadPreset: (document.getElementById('sys-cld-preset')?.value || '').trim(),
+        cloudinaryFolder: (document.getElementById('sys-cld-folder')?.value || 'aurex_pos').trim().replace(/[^a-zA-Z0-9/_-]/g, '') || 'aurex_pos',
         updatedAt: Date.now()
       };
       await db.collection('aurex_system').doc('config').set(payload, { merge: true });
       showToast('Bank Details & System Settings synced LIVE to all shops!');
+    };
+
+    window.testCloudGeminiWorker = async () => {
+      const btn = document.getElementById('btn-test-admin-ai');
+      const out = document.getElementById('admin-ai-test-result');
+      const rawUrl = (document.getElementById('sys-ai-worker')?.value || 'https://aurex-pos.charukasithum999.workers.dev/api/ai').trim();
+      const baseOrigin = rawUrl.replace(/\/api\/ai\/?$/, '').replace(/\/+$/, '');
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Testing...'; }
+      if (out) { out.classList.remove('hidden'); out.className = 'text-[11px] font-mono bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-gray-300'; out.textContent = 'Pinging ' + baseOrigin + '/api/ai/test ...'; }
+      try {
+        const res = await fetch(baseOrigin + '/api/ai/test');
+        const data = await res.json();
+        if (data.ok) {
+          out.className = 'text-[11px] font-mono bg-emeraldAcc/10 border border-emeraldAcc/40 rounded-xl px-3 py-2 text-emeraldAcc font-bold';
+          out.textContent = `✅ GEMINI AI CONNECTED! Model: ${data.model} (${data.latencyMs}ms)`;
+          showToast('Gemini AI Cloud is LIVE!');
+        } else {
+          out.className = 'text-[11px] font-mono bg-crimsonAcc/10 border border-crimsonAcc/40 rounded-xl px-3 py-2 text-crimsonAcc font-bold';
+          out.textContent = `❌ ERROR (${data.status || res.status}): ${data.error || 'Check GEMINI_API_KEY in Cloudflare Worker Settings'}`;
+        }
+      } catch (e) {
+        out.className = 'text-[11px] font-mono bg-crimsonAcc/10 border border-crimsonAcc/40 rounded-xl px-3 py-2 text-crimsonAcc font-bold';
+        out.textContent = '❌ Network / Worker Error: ' + e.message;
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-plug-circle-check mr-1.5"></i> Test Gemini AI Cloud'; }
+      }
+    };
+
+    window.testCloudinaryConfig = async () => {
+      const cloudName = (document.getElementById('sys-cld-name')?.value || '').trim();
+      const preset = (document.getElementById('sys-cld-preset')?.value || '').trim();
+      const folder = (document.getElementById('sys-cld-folder')?.value || 'aurex_pos').trim() || 'aurex_pos';
+      const btn = document.getElementById('btn-test-cld');
+      const out = document.getElementById('admin-cld-test-result');
+      if (!cloudName || !preset) {
+        showToast('Enter both Cloudinary Cloud Name and Unsigned Upload Preset first!', 'error');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Testing Upload...'; }
+      if (out) { out.classList.remove('hidden'); out.className = 'text-[11px] font-mono bg-obsidian border border-borderDark rounded-xl px-3 py-2 text-gray-300'; out.textContent = 'Testing unsigned upload to Cloudinary...'; }
+      try {
+        const fd = new FormData();
+        // Tiny valid 1x1 transparent PNG
+        fd.append('file', 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+        fd.append('upload_preset', preset);
+        fd.append('folder', folder + '/_tests');
+        const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data.secure_url) {
+          out.className = 'text-[11px] font-mono bg-emeraldAcc/10 border border-emeraldAcc/40 rounded-xl px-3 py-2 text-emeraldAcc font-bold';
+          out.textContent = '✅ CLOUDINARY UPLOAD LIVE! Ready for all shops & webpage builder.';
+          showToast('Cloudinary connected & verified!');
+        } else {
+          out.className = 'text-[11px] font-mono bg-crimsonAcc/10 border border-crimsonAcc/40 rounded-xl px-3 py-2 text-crimsonAcc font-bold';
+          out.textContent = '❌ ERROR: ' + (data?.error?.message || ('HTTP ' + res.status));
+        }
+      } catch (e) {
+        out.className = 'text-[11px] font-mono bg-crimsonAcc/10 border border-crimsonAcc/40 rounded-xl px-3 py-2 text-crimsonAcc font-bold';
+        out.textContent = '❌ Network Error: ' + e.message;
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-image mr-1.5"></i> Test Cloudinary Upload'; }
+      }
     };
 
     window.exportMasterSaaSBackup = () => {
@@ -2243,6 +2637,629 @@ service cloud.firestore {
       await navigator.clipboard.writeText(PRODUCTION_FIRESTORE_RULES);
       showToast('Firestore Rules v2 copied!');
     };
+
+    // ==================== AUREX SUPER ADMIN v4.0 ENTERPRISE ENGINES ====================
+    const FEATURE_CATALOG = [
+      { key: 'ai', label: 'Aurex Gemini AI Studio', desc: 'AI Analyst Chat, Supplier Bill Vision Scanner, Stock Doctor & Voice Billing', icon: 'fa-wand-magic-sparkles text-purple-300' },
+      { key: 'invoices', label: 'A4 Invoices & Quotations', desc: 'Formal A4 PDF Invoices, Quotations & Convert-to-Bill', icon: 'fa-file-invoice-dollar text-gold' },
+      { key: 'bizLoans', label: 'Business Loans & Leasing', desc: 'Bank Loans, EMI Schedule & Leasing Tracker tab', icon: 'fa-landmark text-amberAcc' },
+      { key: 'customers', label: 'Customer Credit & Ledger', desc: 'Customer Loan Accounts, Partial Payments & Ledger tab', icon: 'fa-users text-blue-400' },
+      { key: 'quickServices', label: 'Quick Counter Services', desc: '1-Tap Photocopy, Repair, Delivery & Custom Services bar', icon: 'fa-bolt text-goldBright' },
+      { key: 'reports', label: 'Accounts & Financial Reports', desc: 'Profit/Loss Dashboard, Charts, Expenses & A4 Statements', icon: 'fa-chart-pie text-emeraldAcc' },
+      { key: 'whatsappShare', label: 'WhatsApp Bills & Reminders', desc: 'Send receipts, invoices & loan reminders via WhatsApp', icon: 'fa-brands fa-whatsapp text-emeraldAcc' },
+      { key: 'printing', label: 'Thermal & Direct Printing', desc: 'RawBT 58mm/80mm Bluetooth & PC/USB Direct Print', icon: 'fa-print text-blue-400' },
+      { key: 'backups', label: 'JSON Backup & Restore', desc: 'Allow shop owner to export/import local JSON backups', icon: 'fa-download text-gray-300' }
+    ];
+
+    const externalFirebaseApps = {};
+
+    async function getShopWorkspaceRef(shopOrId) {
+      const s = typeof shopOrId === 'string' ? state.shops.find(x => x.id === shopOrId) : shopOrId;
+      const wsId = (s && s.workspaceId) ? s.workspaceId : (typeof shopOrId === 'string' ? shopOrId : s.id);
+
+      if (s && s.externalFirebaseConfig && s.externalFirebaseConfig.projectId) {
+        const appName = 'ext_' + s.id;
+        if (!externalFirebaseApps[appName]) {
+          const existing = firebase.apps.find(a => a.name === appName);
+          const extApp = existing || firebase.initializeApp(s.externalFirebaseConfig, appName);
+          const extAuth = extApp.auth();
+          if (!extAuth.currentUser) {
+            try { await extAuth.signInAnonymously(); } catch (e) { console.warn('Ext anon auth:', e.code); }
+          }
+          externalFirebaseApps[appName] = extApp.firestore();
+        }
+        const extDb = externalFirebaseApps[appName];
+        return s.legacyRootCollections ? extDb : extDb.collection('workspaces').doc(wsId);
+      }
+
+      return db.collection('workspaces').doc(wsId);
+    }
+
+    // ==================== 1. LAKMAL BOOKSHOP / LEGACY BRIDGE ====================
+    window.openLakmalBridgeModal = () => {
+      const existing = state.shops.find(s => s.id === 'LAKMAL-MAIN' || s.workspaceId === 'lakmal_booshop_main');
+      if (existing) {
+        document.getElementById('lkm-shop-id').value = existing.id;
+        document.getElementById('lkm-ws-id').value = existing.workspaceId || 'lakmal_booshop_main';
+        document.getElementById('lkm-name').value = existing.shopName || 'Lakmal Bookshop';
+        document.getElementById('lkm-phone').value = existing.ownerPhone || '';
+        document.getElementById('lkm-plan').value = existing.plan || 'Lifetime';
+        document.getElementById('lkm-db-mode').value = existing.externalFirebaseConfig ? 'external' : 'same';
+        document.getElementById('lkm-ext-json').value = existing.externalFirebaseConfig ? JSON.stringify(existing.externalFirebaseConfig, null, 2) : '';
+        document.getElementById('lkm-legacy-root').checked = Boolean(existing.legacyRootCollections);
+      }
+      toggleLakmalExtConfig();
+      openModal('modal-lakmal-bridge');
+    };
+
+    window.toggleLakmalExtConfig = () => {
+      const mode = document.getElementById('lkm-db-mode')?.value || 'same';
+      document.getElementById('lkm-ext-wrap')?.classList.toggle('hidden', mode !== 'external');
+    };
+
+    window.saveLakmalBridge = async () => {
+      const shopId = document.getElementById('lkm-shop-id').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const workspaceId = document.getElementById('lkm-ws-id').value.trim();
+      const shopName = document.getElementById('lkm-name').value.trim() || 'Lakmal Bookshop';
+      const ownerPhone = document.getElementById('lkm-phone').value.trim();
+      const plan = document.getElementById('lkm-plan').value || 'Lifetime';
+      const pinRaw = document.getElementById('lkm-pin').value.trim() || '1991';
+      const dbMode = document.getElementById('lkm-db-mode').value;
+      const legacyRootCollections = document.getElementById('lkm-legacy-root').checked;
+
+      if (!shopId || !workspaceId) { showToast('Shop ID and Workspace Doc ID are required', 'error'); return; }
+
+      let externalFirebaseConfig = null;
+      if (dbMode === 'external') {
+        try {
+          externalFirebaseConfig = JSON.parse(document.getElementById('lkm-ext-json').value.trim());
+          if (!externalFirebaseConfig.apiKey || !externalFirebaseConfig.projectId) {
+            throw new Error('apiKey and projectId required');
+          }
+        } catch (e) {
+          showToast('Invalid Firebase Config JSON: ' + e.message, 'error');
+          return;
+        }
+      }
+
+      try {
+        const pinHash = await sha256Hex(pinRaw);
+        const existingDoc = await db.collection('aurex_vault').doc(shopId).get();
+        const payload = {
+          shopName,
+          businessType: 'Bookshop',
+          ownerName: 'Lakmal Bookshop',
+          ownerPhone,
+          billPrefix: 'LB',
+          plan,
+          monthlyFee: plan === 'Lifetime' ? 0 : 2500,
+          maxDevices: 10,
+          expiresAt: null,
+          status: 'active',
+          workspaceId,
+          legacyRootCollections: dbMode === 'external' ? legacyRootCollections : false,
+          externalFirebaseConfig: externalFirebaseConfig || null,
+          updatedAt: Date.now()
+        };
+        if (!existingDoc.exists) {
+          payload.pinHash = pinHash;
+          payload.boundDevices = [];
+          payload.createdAt = Date.now();
+        }
+        await db.collection('aurex_vault').doc(shopId).set(payload, { merge: true });
+        closeModal('modal-lakmal-bridge');
+        showToast(`${shopName} linked to workspace "${workspaceId}" safely!`);
+      } catch (err) {
+        showToast('Link error: ' + err.message, 'error');
+      }
+    };
+
+    // ==================== 2. REMOTE PER-SHOP FEATURE FLAGS ====================
+    let activeFeatureShopId = null;
+
+    window.openFeaturesModal = (shopId) => {
+      const s = state.shops.find(x => x.id === shopId);
+      if (!s) return;
+      activeFeatureShopId = shopId;
+      document.getElementById('feat-shop-sub').textContent = `${s.shopName || shopId} (${shopId})`;
+      const flags = s.features || {};
+      document.getElementById('feat-toggles-list').innerHTML = FEATURE_CATALOG.map(f => {
+        const checked = flags[f.key] !== false;
+        return `
+          <label class="flex items-center justify-between gap-3 bg-obsidian border border-borderDark rounded-xl px-3 py-2.5 cursor-pointer">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <i class="fa-solid ${f.icon} mt-0.5 text-sm shrink-0"></i>
+              <div class="min-w-0">
+                <p class="font-bold text-white text-xs">${f.label}</p>
+                <p class="text-[10px] text-gray-400 leading-snug">${f.desc}</p>
+              </div>
+            </div>
+            <input id="ftog-${f.key}" type="checkbox" ${checked ? 'checked' : ''} class="accent-gold w-5 h-5 shrink-0" />
+          </label>
+        `;
+      }).join('');
+      openModal('modal-shop-features');
+    };
+
+    window.applyFeaturePreset = (preset) => {
+      const basicOn = new Set(['printing', 'whatsappShare']);
+      FEATURE_CATALOG.forEach(f => {
+        const cb = document.getElementById('ftog-' + f.key);
+        if (!cb) return;
+        if (preset === 'pro') cb.checked = true;
+        else if (preset === 'standard') cb.checked = f.key !== 'ai';
+        else cb.checked = basicOn.has(f.key);
+      });
+    };
+
+    window.saveShopFeatures = async () => {
+      if (!activeFeatureShopId) return;
+      const features = {};
+      FEATURE_CATALOG.forEach(f => {
+        const cb = document.getElementById('ftog-' + f.key);
+        features[f.key] = cb ? cb.checked : true;
+      });
+      try {
+        await db.collection('aurex_vault').doc(activeFeatureShopId).update({ features, updatedAt: Date.now() });
+        closeModal('modal-shop-features');
+        showToast(`Live features updated for ${activeFeatureShopId}!`);
+      } catch (err) {
+        showToast('Feature save error: ' + err.message, 'error');
+      }
+    };
+
+    // ==================== 3. REMOTE SHOP SERVICE DESK (BILLS EDIT / VOID / DELETE) ====================
+    let sdShopId = null;
+    let sdTab = 'bills';
+    let sdData = { bills: [], products: [], customers: [], transactions: [], invoices: [] };
+    let adminBillDraft = null;
+
+    window.openServiceDeskModal = async (shopId) => {
+      sdShopId = shopId;
+      sdTab = 'bills';
+      const s = state.shops.find(x => x.id === shopId);
+      document.getElementById('sd-title').innerHTML = `<i class="fa-solid fa-headset text-gold"></i> ${s?.shopName || shopId} — Service Desk`;
+      document.getElementById('sd-subtitle').textContent = `Shop: ${shopId} • Workspace: ${s?.workspaceId || shopId}`;
+      document.getElementById('sd-search').value = '';
+      document.getElementById('sd-status-filter').value = 'all';
+      openModal('modal-service-desk');
+      await reloadServiceDesk();
+    };
+
+    window.reloadServiceDesk = async () => {
+      if (!sdShopId) return;
+      document.getElementById('sd-body').innerHTML = `<div class="text-center py-10 text-gray-400"><i class="fa-solid fa-spinner fa-spin mr-1"></i> Loading live shop workspace...</div>`;
+      try {
+        const ws = await getShopWorkspaceRef(sdShopId);
+        const [billsSnap, prodsSnap, custsSnap, txSnap, invSnap] = await Promise.all([
+          ws.collection('bills').get(),
+          ws.collection('products').get(),
+          ws.collection('customers').get(),
+          ws.collection('transactions').get(),
+          ws.collection('invoices').get().catch(() => ({ docs: [] }))
+        ]);
+        sdData = {
+          bills: billsSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)),
+          products: prodsSnap.docs.map(d => ({ id: d.id, ...d.data() })),
+          customers: custsSnap.docs.map(d => ({ id: d.id, ...d.data() })),
+          transactions: txSnap.docs.map(d => ({ id: d.id, ...d.data() })),
+          invoices: invSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        };
+        document.getElementById('sd-cnt-bills').textContent = String(sdData.bills.length);
+        document.getElementById('sd-cnt-inv').textContent = String(sdData.invoices.length);
+        setServiceDeskTab(sdTab);
+      } catch (err) {
+        document.getElementById('sd-body').innerHTML = `<div class="bg-crimsonAcc/10 border border-crimsonAcc/30 rounded-2xl p-4 text-crimsonAcc text-center">Failed to load workspace: ${err.message}</div>`;
+      }
+    };
+
+    window.setServiceDeskTab = (t) => {
+      sdTab = t;
+      document.getElementById('sdtab-bills').className = t === 'bills' ? 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-gold text-obsidian' : 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-card border border-borderDark text-gray-300';
+      document.getElementById('sdtab-invoices').className = t === 'invoices' ? 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-gold text-obsidian' : 'flex-1 py-1.5 rounded-xl text-xs font-extrabold bg-card border border-borderDark text-gray-300';
+      document.getElementById('sd-status-filter').classList.toggle('hidden', t !== 'bills');
+      renderServiceDeskList();
+    };
+
+    window.renderServiceDeskList = () => {
+      const body = document.getElementById('sd-body');
+      const q = (document.getElementById('sd-search')?.value || '').toLowerCase();
+      if (sdTab === 'invoices') {
+        const list = sdData.invoices.filter(x => (x.invoiceNo || '').toLowerCase().includes(q) || (x.clientName || '').toLowerCase().includes(q));
+        if (!list.length) { body.innerHTML = `<div class="text-center py-10 text-gray-500">No invoices/quotations found in this shop.</div>`; return; }
+        body.innerHTML = list.map(inv => `
+          <div class="bg-obsidian border border-borderDark rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono font-extrabold text-goldBright">${inv.invoiceNo || inv.id}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-gold/15 text-gold">${inv.docType || 'Invoice'}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-card text-gray-300">${inv.status || 'Unpaid'}</span>
+              </div>
+              <p class="font-bold text-white mt-0.5 truncate">${inv.clientName || 'Client'}</p>
+              <p class="text-[10px] text-gray-400">${inv.issueDate || ''} • Total: <b class="text-white">${fmtRs(inv.total)}</b></p>
+            </div>
+            <button onclick="adminDeleteShopInvoice('${inv.id}')" class="px-2.5 py-1.5 rounded-xl bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc font-bold text-[10.5px] shrink-0">
+              <i class="fa-solid fa-trash-can mr-1"></i> Delete
+            </button>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const stFilter = document.getElementById('sd-status-filter')?.value || 'all';
+      const list = sdData.bills.filter(b => {
+        const matchQ = (b.billNo || '').toLowerCase().includes(q) || (b.customerName || '').toLowerCase().includes(q) || (b.customRef || '').toLowerCase().includes(q);
+        const matchS = stFilter === 'all' || (b.status || 'Paid') === stFilter;
+        return matchQ && matchS;
+      });
+
+      if (!list.length) { body.innerHTML = `<div class="text-center py-10 text-gray-500">No bills match your search.</div>`; return; }
+
+      body.innerHTML = list.slice(0, 80).map(b => {
+        const isVoid = b.status === 'Voided';
+        const stCls = isVoid ? 'bg-crimsonAcc/20 text-crimsonAcc' : b.status === 'Paid' ? 'bg-emeraldAcc/15 text-emeraldAcc' : 'bg-amberAcc/20 text-amberAcc';
+        const itemSummary = (b.items || []).map(i => `${i.name} x${i.qty}`).join(', ');
+        return `
+          <div class="bg-obsidian border ${isVoid ? 'border-crimsonAcc/30 opacity-75' : 'border-borderDark'} rounded-2xl p-3 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono font-extrabold text-goldBright">${b.billNo || b.id}</span>
+                  <span class="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${stCls}">${b.status || 'Paid'}</span>
+                  ${b.isRevised ? '<span class="text-[9.5px] font-bold px-1.5 py-0.5 rounded bg-gold/15 text-gold">REVISED</span>' : ''}
+                </div>
+                <p class="font-bold text-white mt-0.5 truncate">${b.customerName || 'Walk-in'}${b.customRef ? ' • ' + b.customRef : ''}</p>
+                <p class="text-[10px] text-gray-400 truncate">${itemSummary || 'No items'}</p>
+                <p class="text-[10px] text-gray-500">${fmtDateTime(b.createdAt)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-white">${fmtRs(b.total)}</p>
+                ${Number(b.dueAmount || 0) > 0 ? `<p class="text-[10px] font-bold text-crimsonAcc">Due: ${fmtRs(b.dueAmount)}</p>` : `<p class="text-[10px] text-emeraldAcc">Paid</p>`}
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-borderDark">
+              <button onclick="openAdminBillEditModal('${b.id}')" ${isVoid ? 'disabled class="py-1.5 rounded-lg bg-card text-gray-600 text-[10.5px] font-bold cursor-not-allowed"' : 'class="py-1.5 rounded-lg bg-gold/15 border border-gold/40 text-goldBright text-[10.5px] font-bold active:scale-95 transition"'}>
+                <i class="fa-solid fa-pen-to-square mr-1"></i> Edit Bill
+              </button>
+              <button onclick="adminVoidShopBill('${b.id}')" ${isVoid ? 'disabled class="py-1.5 rounded-lg bg-card text-gray-600 text-[10.5px] font-bold cursor-not-allowed"' : 'class="py-1.5 rounded-lg bg-amberAcc/15 border border-amberAcc/40 text-amberAcc text-[10.5px] font-bold active:scale-95 transition"'}>
+                <i class="fa-solid fa-ban mr-1"></i> Void Bill
+              </button>
+              <button onclick="adminDeleteShopBill('${b.id}')" class="py-1.5 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/40 text-crimsonAcc text-[10.5px] font-bold active:scale-95 transition">
+                <i class="fa-solid fa-trash-can mr-1"></i> Delete
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    async function adminReverseBillImpact(ws, bill, notePrefix) {
+      for (const it of (bill.items || [])) {
+        if (it.isService) continue;
+        const prod = sdData.products.find(p => p.id === it.id);
+        if (prod) {
+          const nextStock = Number(prod.stock || 0) + Number(it.qty || 0);
+          prod.stock = nextStock;
+          await ws.collection('products').doc(prod.id).set({ stock: nextStock }, { merge: true });
+        }
+      }
+      if (bill.customerId) {
+        const cust = sdData.customers.find(c => c.id === bill.customerId);
+        if (cust) {
+          const newBal = Math.max(0, Number(cust.balance || 0) - Number(bill.dueAmount || 0));
+          const ledger = Array.isArray(cust.ledger) ? [...cust.ledger] : [];
+          ledger.push({ type: 'void', billNo: bill.billNo, amount: bill.total, runningBalance: newBal, note: `[Admin Support] ${notePrefix} ${bill.billNo}`, date: Date.now() });
+          await ws.collection('customers').doc(cust.id).set({
+            balance: newBal,
+            totalPurchases: Math.max(0, Number(cust.totalPurchases || 0) - Number(bill.total || 0)),
+            totalPaid: Math.max(0, Number(cust.totalPaid || 0) - Number(bill.paidAmount || 0)),
+            ledger,
+            updatedAt: Date.now()
+          }, { merge: true });
+        }
+      }
+      const linkedTx = sdData.transactions.find(t => t.billId === bill.id);
+      if (linkedTx) {
+        await ws.collection('transactions').doc(linkedTx.id).delete();
+      }
+    }
+
+    window.adminVoidShopBill = async (billId) => {
+      const bill = sdData.bills.find(b => b.id === billId);
+      if (!bill || bill.status === 'Voided') return;
+      const reason = prompt(`VOID Bill ${bill.billNo} (${fmtRs(bill.total)})?\nEnter Support Reason:`, 'Client support request - Void bill');
+      if (reason === null) return;
+      try {
+        const ws = await getShopWorkspaceRef(sdShopId);
+        await ws.collection('bills').doc(bill.id).set({ status: 'Voided', voidedAt: Date.now(), voidReason: `[ADMIN] ${reason}` }, { merge: true });
+        await adminReverseBillImpact(ws, bill, 'Voided');
+        await ws.collection('managerLogs').add({
+          action: 'ADMIN_BILL_VOID',
+          targetRef: bill.billNo || bill.id,
+          details: `Super Admin voided bill (${fmtRs(bill.total)}) • Customer: ${bill.customerName || 'Walk-in'}`,
+          reason: reason || 'Admin Support',
+          createdAt: Date.now()
+        });
+        showToast(`Bill ${bill.billNo} voided & reconciled!`);
+        await reloadServiceDesk();
+      } catch (err) {
+        showToast('Void failed: ' + err.message, 'error');
+      }
+    };
+
+    window.adminDeleteShopBill = async (billId) => {
+      const bill = sdData.bills.find(b => b.id === billId);
+      if (!bill) return;
+      const reason = prompt(`PERMANENTLY DELETE Bill ${bill.billNo} (${fmtRs(bill.total)})?\nStock & customer balance will be reversed automatically.\nEnter Support Reason:`, 'Client support request - Delete wrong bill');
+      if (reason === null) return;
+      try {
+        const ws = await getShopWorkspaceRef(sdShopId);
+        if (bill.status !== 'Voided') {
+          await adminReverseBillImpact(ws, bill, 'Deleted');
+        }
+        await ws.collection('bills').doc(bill.id).delete();
+        await ws.collection('managerLogs').add({
+          action: 'ADMIN_BILL_DELETE',
+          targetRef: bill.billNo || bill.id,
+          details: `Super Admin deleted bill (${bill.status}, ${fmtRs(bill.total)})`,
+          reason: reason || 'Admin Support',
+          billSnapshot: { billNo: bill.billNo, total: bill.total, customerName: bill.customerName, items: (bill.items || []).map(i => `${i.name} x${i.qty}`) },
+          createdAt: Date.now()
+        });
+        showToast(`Bill ${bill.billNo} permanently deleted!`);
+        await reloadServiceDesk();
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      }
+    };
+
+    window.adminDeleteShopInvoice = async (invId) => {
+      const inv = sdData.invoices.find(x => x.id === invId);
+      if (!inv || !confirm(`Delete ${inv.invoiceNo || invId} permanently?`)) return;
+      try {
+        const ws = await getShopWorkspaceRef(sdShopId);
+        await ws.collection('invoices').doc(invId).delete();
+        showToast('Invoice deleted!');
+        await reloadServiceDesk();
+      } catch (err) {
+        showToast('Delete failed: ' + err.message, 'error');
+      }
+    };
+
+    window.openAdminBillEditModal = (billId) => {
+      const bill = sdData.bills.find(b => b.id === billId);
+      if (!bill || bill.status === 'Voided') return;
+      adminBillDraft = {
+        original: JSON.parse(JSON.stringify(bill)),
+        items: (bill.items || []).map(i => ({ ...i }))
+      };
+      document.getElementById('abe-title').innerHTML = `<i class="fa-solid fa-pen-to-square mr-1"></i> Edit Bill ${bill.billNo}`;
+      const cSel = document.getElementById('abe-customer');
+      cSel.innerHTML = '<option value="">Walk-in Customer</option>' +
+        sdData.customers.map(c => `<option value="${c.id}">${c.name} ${c.phone ? '(' + c.phone + ')' : ''}</option>`).join('');
+      cSel.value = bill.customerId || '';
+      document.getElementById('abe-ref').value = bill.customRef || '';
+      document.getElementById('abe-discount').value = Number(bill.discount || 0);
+      document.getElementById('abe-paymode').value = bill.paymentMode || (bill.dueAmount > 0 ? (bill.paidAmount > 0 ? 'Partial' : 'Credit') : 'Cash');
+      document.getElementById('abe-paid').value = Number(bill.paidAmount ?? bill.total ?? 0);
+      document.getElementById('abe-reason').value = '';
+
+      const pSel = document.getElementById('abe-add-prod');
+      pSel.innerHTML = '<option value="">Select Product...</option>' +
+        sdData.products.map(p => `<option value="${p.id}">${p.name} (${fmtRs(p.sellingPrice)})</option>`).join('');
+
+      renderAdminBillEditItems();
+      openModal('modal-admin-bill-edit');
+    };
+
+    function renderAdminBillEditItems() {
+      const box = document.getElementById('abe-items');
+      if (!adminBillDraft || !box) return;
+      box.innerHTML = adminBillDraft.items.map((it, idx) => `
+        <div class="bg-card border border-borderDark rounded-xl p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-white truncate">${it.name}</span>
+            <button type="button" onclick="adminBillEditRemove(${idx})" class="text-crimsonAcc text-xs px-1.5"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 items-center">
+            <input type="number" min="1" value="${it.qty}" onchange="adminBillEditUpdate(${idx},'qty',this.value)" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1 text-xs text-white text-center" />
+            <input type="number" min="0" step="0.5" value="${it.sellingPrice}" onchange="adminBillEditUpdate(${idx},'sellingPrice',this.value)" class="bg-obsidian border border-borderDark rounded-lg px-2 py-1 text-xs text-goldBright font-bold text-right" />
+            <span class="text-right font-extrabold text-white">${fmtRs(Number(it.qty) * Number(it.sellingPrice))}</span>
+          </div>
+        </div>
+      `).join('');
+      recalcAdminBillEdit();
+    }
+
+    window.adminBillEditUpdate = (idx, field, val) => {
+      if (!adminBillDraft?.items[idx]) return;
+      adminBillDraft.items[idx][field] = Math.max(field === 'qty' ? 1 : 0, Number(val || 0));
+      renderAdminBillEditItems();
+    };
+    window.adminBillEditRemove = (idx) => {
+      if (!adminBillDraft) return;
+      adminBillDraft.items.splice(idx, 1);
+      renderAdminBillEditItems();
+    };
+    window.adminBillEditAddItem = () => {
+      const pid = document.getElementById('abe-add-prod').value;
+      if (!pid || !adminBillDraft) return;
+      const p = sdData.products.find(x => x.id === pid);
+      if (!p) return;
+      const ex = adminBillDraft.items.find(i => i.id === p.id);
+      if (ex) ex.qty += 1;
+      else adminBillDraft.items.push({ id: p.id, name: p.name, sku: p.sku || '', costPrice: Number(p.costPrice || 0), sellingPrice: Number(p.sellingPrice || 0), qty: 1 });
+      renderAdminBillEditItems();
+    };
+    window.onAdminBillPayModeChange = () => {
+      const mode = document.getElementById('abe-paymode').value;
+      const calc = recalcAdminBillEdit();
+      if (mode === 'Cash') document.getElementById('abe-paid').value = calc.newTotal;
+      else if (mode === 'Credit') document.getElementById('abe-paid').value = 0;
+      recalcAdminBillEdit();
+    };
+    window.recalcAdminBillEdit = () => {
+      if (!adminBillDraft) return { subtotal: 0, discount: 0, newTotal: 0, newPaid: 0, newDue: 0 };
+      const subtotal = adminBillDraft.items.reduce((s, i) => s + (Number(i.sellingPrice || 0) * Number(i.qty || 0)), 0);
+      const discount = Math.min(subtotal, Math.max(0, Number(document.getElementById('abe-discount').value || 0)));
+      const newTotal = Math.max(0, subtotal - discount);
+      const mode = document.getElementById('abe-paymode').value;
+      let newPaid = mode === 'Cash' ? newTotal : mode === 'Credit' ? 0 : Math.min(newTotal, Math.max(0, Number(document.getElementById('abe-paid').value || 0)));
+      const newDue = Math.max(0, newTotal - newPaid);
+      document.getElementById('abe-total').textContent = fmtRs(newTotal);
+      document.getElementById('abe-due').textContent = fmtRs(newDue);
+      return { subtotal, discount, newTotal, mode, newPaid, newDue };
+    };
+
+    window.commitAdminBillCorrection = async () => {
+      if (!adminBillDraft || !adminBillDraft.items.length) { showToast('Bill must have at least 1 item', 'error'); return; }
+      const reason = document.getElementById('abe-reason').value.trim();
+      if (!reason) { showToast('Enter a support reason for the Audit Log', 'error'); return; }
+
+      const orig = adminBillDraft.original;
+      const { subtotal, discount, newTotal, mode, newPaid, newDue } = recalcAdminBillEdit();
+      const newCustId = document.getElementById('abe-customer').value || null;
+      const newCust = newCustId ? sdData.customers.find(c => c.id === newCustId) : null;
+      if ((mode === 'Partial' || mode === 'Credit') && !newCust) {
+        showToast('Select a customer for Partial/Credit bill', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-abe-save');
+      btn.disabled = true; btn.textContent = 'Reconciling...';
+
+      try {
+        const ws = await getShopWorkspaceRef(sdShopId);
+        const now = Date.now();
+        const newStatus = newDue <= 0 ? 'Paid' : newPaid > 0 ? 'Partial' : 'Unpaid';
+        const totalCost = adminBillDraft.items.reduce((s, i) => s + (Number(i.costPrice || 0) * Number(i.qty || 0)), 0);
+
+        // 1. Reconcile Stock Deltas
+        const stockDelta = {};
+        (orig.items || []).forEach(i => { if (!i.isService) stockDelta[i.id] = (stockDelta[i.id] || 0) + Number(i.qty || 0); });
+        adminBillDraft.items.forEach(i => { if (!i.isService) stockDelta[i.id] = (stockDelta[i.id] || 0) - Number(i.qty || 0); });
+        for (const [pid, delta] of Object.entries(stockDelta)) {
+          if (delta === 0) continue;
+          const prod = sdData.products.find(p => p.id === pid);
+          if (prod) {
+            await ws.collection('products').doc(pid).set({ stock: Math.max(0, Number(prod.stock || 0) + delta) }, { merge: true });
+          }
+        }
+
+        // 2. Reconcile Customer Balances
+        if (orig.customerId && orig.customerId !== newCustId) {
+          const oldC = sdData.customers.find(c => c.id === orig.customerId);
+          if (oldC) {
+            const bal = Math.max(0, Number(oldC.balance || 0) - Number(orig.dueAmount || 0));
+            const led = Array.isArray(oldC.ledger) ? [...oldC.ledger] : [];
+            led.push({ type: 'correction', billNo: orig.billNo, amount: orig.total, runningBalance: bal, note: `[Admin Correction] Reassigned ${orig.billNo}`, date: now });
+            await ws.collection('customers').doc(oldC.id).set({
+              balance: bal,
+              totalPurchases: Math.max(0, Number(oldC.totalPurchases || 0) - Number(orig.total || 0)),
+              totalPaid: Math.max(0, Number(oldC.totalPaid || 0) - Number(orig.paidAmount || 0)),
+              ledger: led, updatedAt: now
+            }, { merge: true });
+          }
+        }
+        if (newCust) {
+          const sameCust = orig.customerId === newCust.id;
+          const baseBal = sameCust ? Math.max(0, Number(newCust.balance || 0) - Number(orig.dueAmount || 0)) : Number(newCust.balance || 0);
+          const basePur = sameCust ? Math.max(0, Number(newCust.totalPurchases || 0) - Number(orig.total || 0)) : Number(newCust.totalPurchases || 0);
+          const basePaid = sameCust ? Math.max(0, Number(newCust.totalPaid || 0) - Number(orig.paidAmount || 0)) : Number(newCust.totalPaid || 0);
+          const finalBal = baseBal + newDue;
+          const led = Array.isArray(newCust.ledger) ? [...newCust.ledger] : [];
+          led.push({ type: 'correction', billNo: orig.billNo, amount: newTotal, paid: newPaid, due: newDue, runningBalance: finalBal, note: `[Admin Support] Revised ${orig.billNo}: ${reason}`, date: now });
+          await ws.collection('customers').doc(newCust.id).set({
+            balance: finalBal, totalPurchases: basePur + newTotal, totalPaid: basePaid + newPaid, ledger: led, updatedAt: now
+          }, { merge: true });
+        }
+
+        // 3. Reconcile Linked Sale Transaction
+        const linkedTx = sdData.transactions.find(t => t.billId === orig.id);
+        if (newPaid > 0) {
+          const txPayload = {
+            type: 'sale',
+            title: `${newStatus === 'Paid' ? 'Cash Sale' : 'Partial Sale'} (${orig.billNo}) [Revised]`,
+            category: 'POS Sales',
+            amount: newPaid,
+            note: newCust ? newCust.name : 'Walk-in Customer',
+            billId: orig.id,
+            createdAt: linkedTx ? linkedTx.createdAt : (orig.createdAt || now),
+            auto: true
+          };
+          if (linkedTx) await ws.collection('transactions').doc(linkedTx.id).set(txPayload, { merge: true });
+          else await ws.collection('transactions').add(txPayload);
+        } else if (linkedTx) {
+          await ws.collection('transactions').doc(linkedTx.id).delete();
+        }
+
+        // 4. Commit Revised Bill + Correction History
+        const hist = Array.isArray(orig.correctionHistory) ? [...orig.correctionHistory] : [];
+        hist.unshift({
+          version: hist.length + 1,
+          correctedAt: now,
+          by: 'Aurex Admin Support',
+          reason,
+          oldTotal: orig.total,
+          newTotal,
+          oldStatus: orig.status,
+          newStatus
+        });
+
+        await ws.collection('bills').doc(orig.id).set({
+          customerId: newCust ? newCust.id : null,
+          customerName: newCust ? newCust.name : 'Walk-in Customer',
+          customerPhone: newCust ? (newCust.phone || '') : '',
+          customRef: document.getElementById('abe-ref').value.trim(),
+          paymentMode: mode,
+          status: newStatus,
+          items: adminBillDraft.items,
+          subtotal, discount, total: newTotal, totalCost,
+          paidAmount: newPaid, dueAmount: newDue,
+          isRevised: true,
+          revisionCount: hist.length,
+          correctionHistory: hist,
+          updatedAt: now
+        }, { merge: true });
+
+        // 5. Write Audit Log
+        await ws.collection('managerLogs').add({
+          action: 'ADMIN_BILL_CORRECTION',
+          targetRef: orig.billNo || orig.id,
+          details: `Super Admin revised bill: ${fmtRs(orig.total)} -> ${fmtRs(newTotal)} (${newStatus})`,
+          reason,
+          createdAt: now
+        });
+
+        closeModal('modal-admin-bill-edit');
+        showToast(`Bill ${orig.billNo} corrected & reconciled!`);
+        await reloadServiceDesk();
+      } catch (err) {
+        showToast('Correction error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-double mr-1"></i> Save Correction & Reconcile Stock/Accounts';
+      }
+    };
+
+    // ==================== ADMIN AI BRIDGE ====================
+    window.AurexAdminBridge = {
+      getState: () => state,
+      getDb: () => db,
+      fmtRs,
+      fmtShortRs,
+      fmtDate,
+      showToast,
+      openModal,
+      closeModal,
+      getComputedStatus,
+      daysUntil: getDaysLeft,
+      getShopWorkspaceRef,
+      sha256Hex,
+      switchAdminTab
+    };
   </script>
+  <script src="./aurex-admin-ai.js" defer></script>
+  <script src="./aurex-admin-v5.js" defer></script>
 </body>
 </html>
