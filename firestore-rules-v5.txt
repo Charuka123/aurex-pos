@@ -1,0 +1,112 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSuperAdmin() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // 1. Shop Licenses, Plans, Feature Flags, Client Lockdowns & Device Vault
+    match /aurex_vault/{shopId} {
+      allow get: if isSignedIn();
+      allow list, create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        resource.data.status in ['active', 'trial'] &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boundDevices', 'lastActiveAt'])
+      );
+    }
+
+    // 2. Custom Staff / Cashier / Owner Accounts (Created & Controlled ONLY by Super Admin)
+    match /aurex_users/{username} {
+      allow get: if isSignedIn();
+      allow list, create, delete: if isSuperAdmin();
+      allow update: if isSignedIn() && (
+        isSuperAdmin() || (
+          resource.data.active == true &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boundDeviceId', 'lastLoginAt'])
+        )
+      );
+    }
+
+    // 3. Public Isolated Shop Webpages (1 Shop = 1 Slug, Zero CostPrice / Sensitive Data)
+    // Super Admin creates/deletes/assigns slugs; active shop POS can self-manage & auto-sync its OWN webpage!
+    match /public_stores/{slug} {
+      allow read: if true;
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isSignedIn() &&
+        request.resource.data.shopId == resource.data.shopId &&
+        request.resource.data.workspaceId == resource.data.workspaceId &&
+        request.resource.data.slug == resource.data.slug &&
+        (
+          resource.data.shopId == 'LAKMAL-MAIN' ||
+          resource.data.workspaceId == 'lakmal_booshop_main' || (
+            exists(/databases/$(database)/documents/aurex_vault/$(resource.data.shopId)) &&
+            get(/databases/$(database)/documents/aurex_vault/$(resource.data.shopId)).data.status in ['active', 'trial']
+          )
+        )
+      );
+    }
+
+    // 4. Public Live Order Status Tracker (NO personal data — only orderNo, status, shopNote)
+    match /public_order_status/{orderNo} {
+      allow read: if true;
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.orderNo is string
+        && request.resource.data.slug is string;
+      allow update, delete: if isSignedIn();
+    }
+
+    // 5. Global System Config (Bank Details, Broadcasts, AI, Storefront & Cloudinary)
+    match /aurex_system/{docId} {
+      allow read: if isSignedIn();
+      allow write: if isSuperAdmin();
+    }
+
+    // 6. Super Admin SaaS Revenue & Agent Commission Ledger (Strictly Super Admin)
+    match /aurex_payments/{payId} {
+      allow read, write: if isSuperAdmin();
+    }
+
+    // 7. Client Renewal Slip Requests
+    match /aurex_renewal_requests/{reqId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isSuperAdmin();
+    }
+
+    // 8. Public Online Orders submitted from a Shop's Webpage into its Isolated Workspace
+    match /workspaces/{shopId}/onlineOrders/{orderId} {
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.customerName is string
+        && request.resource.data.customerPhone is string
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number;
+      allow read, update, delete: if isSuperAdmin() || (
+        isSignedIn() && (
+          shopId == 'lakmal_booshop_main' || (
+            exists(/databases/$(database)/documents/aurex_vault/$(shopId)) &&
+            get(/databases/$(database)/documents/aurex_vault/$(shopId)).data.status in ['active', 'trial']
+          )
+        )
+      );
+    }
+
+    // 9. Client Shop Workspaces (Active/Trial Shops + Legacy Lakmal Bookshop + Super Admin)
+    match /workspaces/{shopId}/{document=**} {
+      allow read, write: if isSuperAdmin() || (
+        isSignedIn() && (
+          shopId == 'lakmal_booshop_main' || (
+            exists(/databases/$(database)/documents/aurex_vault/$(shopId)) &&
+            get(/databases/$(database)/documents/aurex_vault/$(shopId)).data.status in ['active', 'trial']
+          )
+        )
+      );
+    }
+  }
+}
