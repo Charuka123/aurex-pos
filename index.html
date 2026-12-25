@@ -2326,13 +2326,126 @@
     }
 
     function getDeviceLabel() {
-      const ua = navigator.userAgent || '';
-      if (/Android/i.test(ua)) return 'Android Device';
-      if (/iPhone|iPad/i.test(ua)) return 'iOS Device';
-      if (/Windows/i.test(ua)) return 'Windows PC';
-      if (/Mac/i.test(ua)) return 'Mac';
-      return 'Web Browser';
+      const info = getDeviceProfile();
+      return info.label;
     }
+
+    function getDeviceProfile(userMeta = null) {
+      const ua = navigator.userAgent || '';
+      let os = 'Unknown OS';
+      let model = '';
+      if (/Android/i.test(ua)) {
+        const ver = (ua.match(/Android\s([\d.]+)/i) || [])[1];
+        os = ver ? `Android ${ver}` : 'Android';
+        const modMatch = ua.match(/Android[^;]*;\s*([^;)]+?)(?:\s+Build\/|\))/i);
+        if (modMatch && modMatch[1] && !/^K$/i.test(modMatch[1].trim()) && !/wv/i.test(modMatch[1].trim())) {
+          model = modMatch[1].trim().slice(0, 32);
+        } else {
+          model = 'Android Phone';
+        }
+      } else if (/iPhone/i.test(ua)) {
+        const ver = (ua.match(/OS\s([\d_]+)/i) || [])[1];
+        os = ver ? `iOS ${ver.replace(/_/g, '.')}` : 'iOS';
+        model = 'iPhone';
+      } else if (/iPad/i.test(ua)) {
+        os = 'iPadOS';
+        model = 'iPad';
+      } else if (/Windows/i.test(ua)) {
+        os = /Windows NT 10\.0/i.test(ua) ? 'Windows 10/11' : 'Windows';
+        model = 'Windows PC';
+      } else if (/Macintosh|Mac OS X/i.test(ua)) {
+        os = 'macOS';
+        model = 'Mac';
+      } else if (/Linux/i.test(ua)) {
+        os = 'Linux';
+        model = 'Linux PC';
+      } else {
+        model = 'Web Device';
+      }
+
+      let browser = 'Browser';
+      if (/EdgA?|Edge/i.test(ua)) browser = 'Edge';
+      else if (/OPR|Opera/i.test(ua)) browser = 'Opera';
+      else if (/SamsungBrowser/i.test(ua)) browser = 'Samsung Browser';
+      else if (/Firefox|FxiOS/i.test(ua)) browser = 'Firefox';
+      else if (/Chrome|CriOS/i.test(ua)) browser = 'Chrome';
+      else if (/Safari/i.test(ua)) browser = 'Safari';
+
+      const isPwa = Boolean(window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone);
+      const appMode = isPwa ? 'Installed App' : 'Web Browser';
+      const screenRes = (window.screen && window.screen.width) ? `${window.screen.width}x${window.screen.height}` : '';
+
+      let uInfo = userMeta;
+      if (!uInfo) {
+        try {
+          const savedU = JSON.parse(localStorage.getItem('aurex_pos_user_v5') || 'null');
+          if (savedU && savedU.username) {
+            uInfo = { username: savedU.username, displayName: savedU.displayName || savedU.username, userRole: savedU.role || 'staff' };
+          }
+        } catch (e) {}
+      }
+
+      const label = `${model || os} (${browser})`;
+      return {
+        id: getOrCreateDeviceId(),
+        label,
+        model: model || os,
+        os,
+        browser,
+        screen: screenRes,
+        appMode,
+        username: uInfo?.username || 'Shop PIN',
+        displayName: uInfo?.displayName || 'Owner / PIN',
+        userRole: uInfo?.userRole || 'owner',
+        lastSeenAt: Date.now()
+      };
+    }
+
+    async function registerDeviceToVault(shopId, vaultData = null, userMeta = null, enforceLimit = true) {
+      if (!shopId || !db) return { ok: false, error: 'Database unavailable' };
+      try {
+        let vault = vaultData;
+        if (!vault) {
+          const snap = await db.collection('aurex_vault').doc(shopId).get();
+          if (!snap.exists) return { ok: false, error: 'Shop license not found.' };
+          vault = snap.data() || {};
+        }
+        const profile = getDeviceProfile(userMeta);
+        const bound = Array.isArray(vault.boundDevices) ? vault.boundDevices.map(d => ({ ...d })) : [];
+        const maxDevices = Number(vault.maxDevices || 2);
+        const idx = bound.findIndex(d => d.id === profile.id);
+        const now = Date.now();
+
+        if (idx >= 0) {
+          bound[idx] = {
+            ...bound[idx],
+            ...profile,
+            boundAt: bound[idx].boundAt || now,
+            lastSeenAt: now
+          };
+        } else {
+          if (enforceLimit && bound.length >= maxDevices) {
+            return {
+              ok: false,
+              error: `Device limit reached (${bound.length}/${maxDevices} devices bound). Ask Aurex Admin to reset devices.`
+            };
+          }
+          bound.push({ ...profile, boundAt: now, lastSeenAt: now });
+        }
+
+        await db.collection('aurex_vault').doc(shopId).update({
+          boundDevices: bound,
+          lastActiveAt: now
+        });
+        return { ok: true, bound };
+      } catch (err) {
+        console.warn('Device vault sync failed:', err?.message || err);
+        return { ok: false, error: err?.message || 'Device sync failed' };
+      }
+    }
+
+    window.getDeviceProfile = getDeviceProfile;
+    window.registerDeviceToVault = registerDeviceToVault;
 
     // ==================== INDUSTRY-AWARE BUSINESS PROFILES (8 SHOP TYPES) ====================
     const BUSINESS_PROFILES = {
@@ -3274,24 +3387,12 @@
           return;
         }
 
-        // Device Binding Verification
-        const deviceId = getOrCreateDeviceId();
-        const bound = Array.isArray(vault.boundDevices) ? [...vault.boundDevices] : [];
+        // Device Binding & Full Device Details Sync
         const maxDevices = Number(vault.maxDevices || 2);
-        const alreadyBound = bound.some(d => d.id === deviceId);
-
-        if (!alreadyBound) {
-          if (bound.length >= maxDevices) {
-            showLoginError(`Device limit reached (${bound.length}/${maxDevices} devices bound). Ask Aurex Admin to reset devices.`);
-            return;
-          }
-          bound.push({ id: deviceId, label: getDeviceLabel(), boundAt: Date.now() });
-          await db.collection('aurex_vault').doc(rawShopId).update({
-            boundDevices: bound,
-            lastActiveAt: Date.now()
-          });
-        } else {
-          db.collection('aurex_vault').doc(rawShopId).update({ lastActiveAt: Date.now() }).catch(() => {});
+        const reg = await registerDeviceToVault(rawShopId, vault, { username: 'Shop PIN', displayName: 'Owner / PIN', userRole: 'owner' }, true);
+        if (!reg.ok) {
+          showLoginError(reg.error || 'Could not register this device.');
+          return;
         }
 
         // Save Session & Boot Shop Workspace
@@ -3405,6 +3506,13 @@
             showLoginScreenUI();
             showLoginError('This device was unbound by Aurex Admin. Please sign in again.');
             return;
+          }
+
+          if (!window._aurexDevSyncedForShop || window._aurexDevSyncedForShop !== activeShopId) {
+            window._aurexDevSyncedForShop = activeShopId;
+            if (v.status === 'active' || v.status === 'trial') {
+              registerDeviceToVault(activeShopId, v, null, false).catch(() => {});
+            }
           }
 
           if (v.status === 'suspended') {
