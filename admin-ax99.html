@@ -1456,6 +1456,7 @@ service cloud.firestore {
         renderShops();
         populateTargetShopSelect();
         if (!document.getElementById('atab-revenue').classList.contains('hidden')) renderRevenue();
+        if (!document.getElementById('modal-devices').classList.contains('hidden')) renderDevicesModal();
       }, err => showToast('Vault sync err: ' + err.message, 'error')));
 
       // 2. Subscription Revenue Ledger
@@ -2055,15 +2056,40 @@ service cloud.firestore {
         container.innerHTML = `<p class="text-xs text-gray-500 text-center py-8">No devices bound to this shop yet.</p>`;
         return;
       }
-      container.innerHTML = list.map((d, i) => `
-        <div class="bg-obsidian border border-borderDark rounded-xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <p class="text-xs font-bold text-white truncate">${d.label || 'POS Device'} <span class="font-mono text-goldBright">(${d.id})</span></p>
-            <p class="text-[10px] text-gray-400">Bound: ${fmtDateTime(d.boundAt)}</p>
+      container.innerHTML = list.map((d, i) => {
+        const lastSeen = d.lastSeenAt || d.boundAt || 0;
+        const isOnlineNow = lastSeen && (Date.now() - lastSeen) < 15 * 60 * 1000;
+        const devIcon = /Android|iPhone|iPad|iOS/i.test((d.os || d.label || '')) ? 'fa-mobile-screen-button' : 'fa-laptop';
+        const userLabel = d.displayName && d.username && d.username !== 'Shop PIN'
+          ? `${d.displayName} (@${d.username})`
+          : (d.username || 'Shop PIN');
+        return `
+        <div class="bg-obsidian border ${isOnlineNow ? 'border-emeraldAcc/40' : 'border-borderDark'} rounded-2xl p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${isOnlineNow ? 'bg-emeraldAcc/15 text-emeraldAcc' : 'bg-gold/15 text-goldBright'} flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid ${devIcon}"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <p class="text-xs font-extrabold text-white truncate">${d.model || d.label || 'POS Device'}</p>
+                  ${isOnlineNow ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-emeraldAcc/20 text-emeraldAcc">● Active</span>' : ''}
+                  ${d.appMode ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-card border border-borderDark text-gray-300">${d.appMode}</span>` : ''}
+                </div>
+                <p class="text-[10px] font-mono text-goldBright mt-0.5">${d.id || '-'}</p>
+              </div>
+            </div>
+            <button onclick="unbindSingleDevice(${i})" class="px-2.5 py-1.5 rounded-lg bg-crimsonAcc/15 border border-crimsonAcc/30 text-crimsonAcc text-[11px] font-bold shrink-0">Remove</button>
           </div>
-          <button onclick="unbindSingleDevice(${i})" class="px-2.5 py-1.5 rounded-lg bg-crimsonAcc/15 text-crimsonAcc text-[11px] font-bold shrink-0">Remove</button>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px] text-gray-300 bg-card/70 rounded-xl p-2 border border-borderDark/70">
+            <div><span class="text-gray-500">User:</span> <b class="text-white">${userLabel}</b>${d.userRole ? ` <span class="text-gold">(${d.userRole})</span>` : ''}</div>
+            <div><span class="text-gray-500">OS / App:</span> <b>${d.os || d.label || '-'}</b>${d.browser ? ` • ${d.browser}` : ''}</div>
+            <div><span class="text-gray-500">First Bound:</span> ${fmtDateTime(d.boundAt)}</div>
+            <div><span class="text-gray-500">Last Active:</span> <b class="${isOnlineNow ? 'text-emeraldAcc' : 'text-gray-200'}">${fmtDateTime(lastSeen)}</b>${d.screen ? ` • ${d.screen}` : ''}</div>
+          </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     window.unbindSingleDevice = async (idx) => {
