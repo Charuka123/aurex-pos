@@ -1315,8 +1315,23 @@
           return;
         }
 
+        // Register this device + rich details into Shop Vault so Super Admin Panel shows it live!
+        if (typeof window.registerDeviceToVault === 'function') {
+          const devReg = await window.registerDeviceToVault(
+            u.shopId,
+            vault,
+            { username, displayName: u.displayName || username, userRole: u.role || 'staff' },
+            true
+          );
+          if (!devReg.ok) {
+            window.showLoginError?.(devReg.error || 'Device limit reached. Contact Aurex Admin.');
+            return;
+          }
+        }
+
         const uUpdate = { lastLoginAt: Date.now() };
         if (u.singleDeviceOnly && !u.boundDeviceId) uUpdate.boundDeviceId = devId;
+        else if (!u.singleDeviceOnly) uUpdate.boundDeviceId = devId;
         fdb.collection('aurex_users').doc(username).update(uUpdate).catch(() => {});
 
         activeUser = { username, ...u };
