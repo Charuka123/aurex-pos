@@ -1162,7 +1162,10 @@ service cloud.firestore {
                   <span class="text-[9.5px] px-1.5 py-0.5 rounded bg-card text-gray-300">${esc(u.role || 'custom')}</span>
                 </div>
                 <p class="text-xs font-bold text-white mt-0.5">${esc(u.displayName || u.username)}</p>
-                <p class="text-[10px] text-gray-400 truncate">Visible Tabs: <b class="text-gray-200">${esc(onTabs)}</b>${u.boundDeviceId ? ' • Device Locked' : ''}</p>
+                <p class="text-[10px] text-gray-400 truncate">Visible Tabs: <b class="text-gray-200">${esc(onTabs)}</b></p>
+                <p class="text-[10px] text-gray-400 mt-0.5">
+                  Device: <b class="font-mono text-goldBright">${esc(u.boundDeviceId || 'Not logged in yet')}</b>${u.singleDeviceOnly ? ' <span class="text-amberAcc font-bold">(1-Device Lock)</span>' : ''}${u.lastLoginAt ? ` • Last Login: <b class="text-gray-200">${new Date(u.lastLoginAt).toLocaleString('en-GB', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' })}</b>` : ''}
+                </p>
               </div>
               <div class="flex items-center gap-1 shrink-0">
                 <button type="button" onclick="AurexAdminV5.toggleUserActive('${esc(u.username)}')" title="Instant Kill Switch" class="px-2 py-1.5 rounded-lg ${u.active ? 'bg-crimsonAcc/15 text-crimsonAcc' : 'bg-emeraldAcc/15 text-emeraldAcc'} font-bold text-[10px]">
